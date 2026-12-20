@@ -1,0 +1,13 @@
+docker compose -f docker-compose.yml -f compose/lesson-02.yml -f compose/lesson-04.yml -f compose/lite.yml -f compose/hw1.yml --profile tools run --rm invariants
+ Container soldout-postgres-1  Running
+ID  Инвариант                                                                      Нарушений  Статус
+I1  нет двух active hold на одно (event, seat)                                     0          OK
+I2  нет двух tickets на одно (event, seat)                                         0          OK
+I3  у каждого paid заказа есть ticket на каждую позицию                            0          OK
+I4  у пользователя ≤ 4 билетов на мероприятие                                      0          OK
+I6  проекция карты (catalog_seat_state) совпадает с истиной (holds) — с занятия 2  0          OK
+I5  каждому paid заказу — ровно одна notification (с занятия 3)                    0          OK
+
+active holds=40121 confirmed holds=0 orders=0 paid=0 tickets=0
+
+Все инварианты соблюдены.

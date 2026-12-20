@@ -1,0 +1,6 @@
+booking_group_hold_total{outcome="contended"} 2304
+booking_group_hold_total{outcome="created"} 8986
+booking_group_hold_total{outcome="no_adjacent"} 2241
+booking_group_hold_total{outcome="repeat"} 108
+db_pool_acquire_wait_seconds_sum 6907.003281235917
+db_pool_acquire_wait_seconds_count 130942

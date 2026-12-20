@@ -1,0 +1,244 @@
+make pg-reset >/dev/null 2>&1 || true
+docker compose -f docker-compose.yml -f compose/lesson-02.yml -f compose/lesson-04.yml -f compose/lite.yml -f compose/hw1.yml --profile load run --rm --no-deps k6 run  --summary-export=/results/hot-row-l5-ab.json /scripts/hot-row.js
+
+         /\      Grafana   /‾‾/  
+    /\  /  \     |\  __   /  /   
+   /  \/    \    | |/ /  /   ‾‾\ 
+  /          \   |   (  |  (‾)  |
+ / __________ \  |_|\_\  \_____/ 
+
+     execution: local
+        script: /scripts/hot-row.js
+        output: -
+
+     scenarios: (100.00%) 1 scenario, 500 max VUs, 1m30s max duration (incl. graceful stop):
+              * hot_row: 500 looping VUs for 1m0s (gracefulStop: 30s)
+
+
+running (0m00.9s), 500/500 VUs, 44 complete and 0 interrupted iterations
+hot_row   [   2% ] 500 VUs  0m00.9s/1m0s
+
+running (0m01.9s), 500/500 VUs, 500 complete and 0 interrupted iterations
+hot_row   [   3% ] 500 VUs  0m01.9s/1m0s
+
+running (0m02.9s), 500/500 VUs, 1077 complete and 0 interrupted iterations
+hot_row   [   5% ] 500 VUs  0m02.9s/1m0s
+
+running (0m03.9s), 500/500 VUs, 1854 complete and 0 interrupted iterations
+hot_row   [   7% ] 500 VUs  0m03.9s/1m0s
+
+running (0m04.9s), 500/500 VUs, 2415 complete and 0 interrupted iterations
+hot_row   [   8% ] 500 VUs  0m04.9s/1m0s
+
+running (0m05.9s), 500/500 VUs, 2983 complete and 0 interrupted iterations
+hot_row   [  10% ] 500 VUs  0m05.9s/1m0s
+
+running (0m06.9s), 500/500 VUs, 3476 complete and 0 interrupted iterations
+hot_row   [  12% ] 500 VUs  0m06.9s/1m0s
+
+running (0m07.9s), 500/500 VUs, 3963 complete and 0 interrupted iterations
+hot_row   [  13% ] 500 VUs  0m07.9s/1m0s
+
+running (0m08.9s), 500/500 VUs, 4482 complete and 0 interrupted iterations
+hot_row   [  15% ] 500 VUs  0m08.9s/1m0s
+
+running (0m09.9s), 500/500 VUs, 5000 complete and 0 interrupted iterations
+hot_row   [  17% ] 500 VUs  0m09.9s/1m0s
+
+running (0m10.9s), 500/500 VUs, 5563 complete and 0 interrupted iterations
+hot_row   [  18% ] 500 VUs  0m10.9s/1m0s
+
+running (0m11.9s), 500/500 VUs, 6069 complete and 0 interrupted iterations
+hot_row   [  20% ] 500 VUs  0m11.9s/1m0s
+
+running (0m12.9s), 500/500 VUs, 6520 complete and 0 interrupted iterations
+hot_row   [  22% ] 500 VUs  0m12.9s/1m0s
+
+running (0m13.9s), 500/500 VUs, 7029 complete and 0 interrupted iterations
+hot_row   [  23% ] 500 VUs  0m13.9s/1m0s
+
+running (0m14.9s), 500/500 VUs, 7487 complete and 0 interrupted iterations
+hot_row   [  25% ] 500 VUs  0m14.9s/1m0s
+
+running (0m15.9s), 500/500 VUs, 7973 complete and 0 interrupted iterations
+hot_row   [  27% ] 500 VUs  0m15.9s/1m0s
+
+running (0m16.9s), 500/500 VUs, 8471 complete and 0 interrupted iterations
+hot_row   [  28% ] 500 VUs  0m16.9s/1m0s
+
+running (0m17.9s), 500/500 VUs, 8864 complete and 0 interrupted iterations
+hot_row   [  30% ] 500 VUs  0m17.9s/1m0s
+
+running (0m18.9s), 500/500 VUs, 9399 complete and 0 interrupted iterations
+hot_row   [  32% ] 500 VUs  0m18.9s/1m0s
+
+running (0m19.9s), 500/500 VUs, 9880 complete and 0 interrupted iterations
+hot_row   [  33% ] 500 VUs  0m19.9s/1m0s
+
+running (0m20.9s), 500/500 VUs, 10438 complete and 0 interrupted iterations
+hot_row   [  35% ] 500 VUs  0m20.9s/1m0s
+
+running (0m21.9s), 500/500 VUs, 10921 complete and 0 interrupted iterations
+hot_row   [  37% ] 500 VUs  0m21.9s/1m0s
+
+running (0m22.9s), 500/500 VUs, 11368 complete and 0 interrupted iterations
+hot_row   [  38% ] 500 VUs  0m22.9s/1m0s
+
+running (0m23.9s), 500/500 VUs, 11882 complete and 0 interrupted iterations
+hot_row   [  40% ] 500 VUs  0m23.9s/1m0s
+
+running (0m24.9s), 500/500 VUs, 12300 complete and 0 interrupted iterations
+hot_row   [  42% ] 500 VUs  0m24.9s/1m0s
+
+running (0m25.9s), 500/500 VUs, 12827 complete and 0 interrupted iterations
+hot_row   [  43% ] 500 VUs  0m25.9s/1m0s
+
+running (0m26.9s), 500/500 VUs, 13235 complete and 0 interrupted iterations
+hot_row   [  45% ] 500 VUs  0m26.9s/1m0s
+
+running (0m27.9s), 500/500 VUs, 13696 complete and 0 interrupted iterations
+hot_row   [  47% ] 500 VUs  0m27.9s/1m0s
+
+running (0m28.9s), 500/500 VUs, 14178 complete and 0 interrupted iterations
+hot_row   [  48% ] 500 VUs  0m28.9s/1m0s
+
+running (0m29.9s), 500/500 VUs, 14678 complete and 0 interrupted iterations
+hot_row   [  50% ] 500 VUs  0m29.9s/1m0s
+
+running (0m30.9s), 500/500 VUs, 15215 complete and 0 interrupted iterations
+hot_row   [  52% ] 500 VUs  0m30.9s/1m0s
+
+running (0m31.9s), 500/500 VUs, 15655 complete and 0 interrupted iterations
+hot_row   [  53% ] 500 VUs  0m31.9s/1m0s
+
+running (0m32.9s), 500/500 VUs, 16061 complete and 0 interrupted iterations
+hot_row   [  55% ] 500 VUs  0m32.9s/1m0s
+
+running (0m33.9s), 500/500 VUs, 16484 complete and 0 interrupted iterations
+hot_row   [  57% ] 500 VUs  0m33.9s/1m0s
+
+running (0m34.9s), 500/500 VUs, 17036 complete and 0 interrupted iterations
+hot_row   [  58% ] 500 VUs  0m34.9s/1m0s
+
+running (0m35.9s), 500/500 VUs, 17520 complete and 0 interrupted iterations
+hot_row   [  60% ] 500 VUs  0m35.9s/1m0s
+
+running (0m36.9s), 500/500 VUs, 17998 complete and 0 interrupted iterations
+hot_row   [  62% ] 500 VUs  0m36.9s/1m0s
+
+running (0m37.9s), 500/500 VUs, 18415 complete and 0 interrupted iterations
+hot_row   [  63% ] 500 VUs  0m37.9s/1m0s
+
+running (0m38.9s), 500/500 VUs, 18819 complete and 0 interrupted iterations
+hot_row   [  65% ] 500 VUs  0m38.9s/1m0s
+
+running (0m39.9s), 500/500 VUs, 19391 complete and 0 interrupted iterations
+hot_row   [  67% ] 500 VUs  0m39.9s/1m0s
+
+running (0m40.9s), 500/500 VUs, 19789 complete and 0 interrupted iterations
+hot_row   [  68% ] 500 VUs  0m40.9s/1m0s
+
+running (0m41.9s), 500/500 VUs, 20375 complete and 0 interrupted iterations
+hot_row   [  70% ] 500 VUs  0m41.9s/1m0s
+
+running (0m42.9s), 500/500 VUs, 20721 complete and 0 interrupted iterations
+hot_row   [  72% ] 500 VUs  0m42.9s/1m0s
+
+running (0m43.9s), 500/500 VUs, 21186 complete and 0 interrupted iterations
+hot_row   [  73% ] 500 VUs  0m43.9s/1m0s
+
+running (0m44.9s), 500/500 VUs, 21680 complete and 0 interrupted iterations
+hot_row   [  75% ] 500 VUs  0m44.9s/1m0s
+
+running (0m45.9s), 500/500 VUs, 22195 complete and 0 interrupted iterations
+hot_row   [  77% ] 500 VUs  0m45.9s/1m0s
+
+running (0m46.9s), 500/500 VUs, 22696 complete and 0 interrupted iterations
+hot_row   [  78% ] 500 VUs  0m46.9s/1m0s
+
+running (0m47.9s), 500/500 VUs, 23104 complete and 0 interrupted iterations
+hot_row   [  80% ] 500 VUs  0m47.9s/1m0s
+
+running (0m48.9s), 500/500 VUs, 23569 complete and 0 interrupted iterations
+hot_row   [  82% ] 500 VUs  0m48.9s/1m0s
+
+running (0m49.9s), 500/500 VUs, 24039 complete and 0 interrupted iterations
+hot_row   [  83% ] 500 VUs  0m49.9s/1m0s
+
+running (0m50.9s), 500/500 VUs, 24574 complete and 0 interrupted iterations
+hot_row   [  85% ] 500 VUs  0m50.9s/1m0s
+
+running (0m51.9s), 500/500 VUs, 25035 complete and 0 interrupted iterations
+hot_row   [  87% ] 500 VUs  0m51.9s/1m0s
+
+running (0m52.9s), 500/500 VUs, 25449 complete and 0 interrupted iterations
+hot_row   [  88% ] 500 VUs  0m52.9s/1m0s
+
+running (0m53.9s), 500/500 VUs, 26003 complete and 0 interrupted iterations
+hot_row   [  90% ] 500 VUs  0m53.9s/1m0s
+
+running (0m54.9s), 500/500 VUs, 26458 complete and 0 interrupted iterations
+hot_row   [  92% ] 500 VUs  0m54.9s/1m0s
+
+running (0m55.9s), 500/500 VUs, 27044 complete and 0 interrupted iterations
+hot_row   [  93% ] 500 VUs  0m55.9s/1m0s
+
+running (0m56.9s), 500/500 VUs, 27445 complete and 0 interrupted iterations
+hot_row   [  95% ] 500 VUs  0m56.9s/1m0s
+
+running (0m57.9s), 500/500 VUs, 28052 complete and 0 interrupted iterations
+hot_row   [  97% ] 500 VUs  0m57.9s/1m0s
+
+running (0m58.9s), 500/500 VUs, 28528 complete and 0 interrupted iterations
+hot_row   [  98% ] 500 VUs  0m58.9s/1m0s
+
+running (0m59.9s), 500/500 VUs, 29036 complete and 0 interrupted iterations
+hot_row   [ 100% ] 500 VUs  0m59.9s/1m0s
+
+
+  █ THRESHOLDS 
+
+    http_req_duration{name:hold}
+    ✗ 'p(99)<500' p(99)=965.17ms
+
+    http_req_failed
+    ✓ 'rate<0.01' rate=0.00%
+
+
+  █ TOTAL RESULTS 
+
+    checks_total.......: 88620  1459.614849/s
+    checks_succeeded...: 66.66% 59080 out of 88620
+    checks_failed......: 33.33% 29540 out of 88620
+
+    ✓ queue/join 200
+    ✗ hold 201 (победитель)
+      ↳  0% — ✓ 20 / ✗ 29520
+    ✗ hold 409 (место занято)
+      ↳  99% — ✓ 29520 / ✗ 20
+
+    HTTP
+    http_req_duration..............: avg=510.55ms p(50)=498.29ms p(95)=798.34ms p(99)=911.77ms max=1.07s
+      { expected_response:true }...: avg=510.55ms p(50)=498.29ms p(95)=798.34ms p(99)=911.77ms max=1.07s
+      { name:hold }................: avg=630.89ms p(50)=609.64ms p(95)=851.95ms p(99)=965.17ms max=1.07s
+    http_req_failed................: 0.00% 0 out of 59080
+    http_reqs......................: 59080 973.076566/s
+
+    EXECUTION
+    iteration_duration.............: avg=1.02s    p(50)=1s       p(95)=1.27s    p(99)=1.35s    max=1.48s
+    iterations.....................: 29540 486.538283/s
+    vus............................: 500   min=500        max=500
+    vus_max........................: 500   min=500        max=500
+
+    NETWORK
+    data_received..................: 17 MB 286 kB/s
+    data_sent......................: 16 MB 255 kB/s
+
+
+
+
+running (1m00.7s), 000/500 VUs, 29540 complete and 0 interrupted iterations
+hot_row ✓ [ 100% ] 500 VUs  1m0s
+time="2026-12-08T19:21:05Z" level=error msg="thresholds on metrics 'http_req_duration{name:hold}' have been crossed"
+
+make: *** [Makefile:231: hot-row] Ошибка 99

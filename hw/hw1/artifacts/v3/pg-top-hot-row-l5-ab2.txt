@@ -1,0 +1,14 @@
+ calls | total_ms | mean_ms | rows  | hit_pct |                                                query                                                 
+-------+----------+---------+-------+---------+------------------------------------------------------------------------------------------------------
+ 28801 | 173853.7 |    6.04 | 28801 |         | /* booking.lock_seat */ SELECT pg_advisory_xact_lock(hashtext($1::text), $2::int)
+ 28801 |   8554.2 |    0.30 | 28801 |   100.0 | /* queue.insert_admission */ INSERT INTO admissions (token, event_id, user_id, issued_at, expires_at
+ 28801 |   7199.9 |    0.25 | 28801 |   100.0 | /* catalog.get_seat */ SELECT s.id, s.sector_id, sec.venue_id, s.row_no, s.seat_no FROM seats s JOIN
+ 28801 |   3332.8 |    0.12 | 28801 |   100.0 | /* booking.seat_sold */ SELECT EXISTS (SELECT $3 FROM holds WHERE event_id = $1 AND seat_id = $2 AND
+ 28801 |   3329.8 |    0.12 | 28801 |   100.0 | /* booking.count_user_holds */ SELECT count(*) FROM holds WHERE event_id = $1 AND user_id = $2 AND s
+ 28821 |   3002.9 |    0.10 | 28821 |   100.0 | SELECT $2 FROM ONLY "public"."events" x WHERE "id" OPERATOR(pg_catalog.=) $1 FOR KEY SHARE OF x
+ 57602 |   1947.1 |    0.03 | 57602 |   100.0 | /* catalog.get_event */ SELECT id, name, venue_id, starts_at, sales_open_at, sales_state FROM events
+    20 |    196.5 |    9.82 |    20 |    99.2 | /* catalog.bump_sector_version */ INSERT INTO catalog_sector_version (event_id, sector_id, version, 
+    20 |    103.1 |    5.16 |    20 |   100.0 | /* booking.insert_hold */ INSERT INTO holds (id, event_id, seat_id, user_id, status, expires_at, cre
+    20 |     80.9 |    4.04 |    20 |    98.4 | /* catalog.projection_upsert */ INSERT INTO catalog_seat_state (event_id, seat_id, sector_id, state,
+(10 rows)
+

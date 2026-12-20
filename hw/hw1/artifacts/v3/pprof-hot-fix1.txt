@@ -1,0 +1,34 @@
+File: soldout
+Build ID: 4d06b0629e4fa8f01d16e60cb06dbd2544a84b29
+Type: cpu
+Time: 2026-12-08 21:25:12 MSK
+Duration: 20s, Total samples = 13.93s (69.64%)
+Showing nodes accounting for 5.84s, 41.92% of 13.93s total
+Dropped 741 nodes (cum <= 0.07s)
+Showing top 25 nodes out of 375
+      flat  flat%   sum%        cum   cum%
+     3.04s 21.82% 21.82%      3.04s 21.82%  internal/runtime/syscall/linux.Syscall6
+     0.36s  2.58% 24.41%      0.36s  2.58%  runtime.memmove
+     0.23s  1.65% 26.06%      0.38s  2.73%  runtime.tryDeferToSpanScan
+     0.15s  1.08% 27.14%      0.88s  6.32%  github.com/jackc/pgx/v5/pgtype.(*encodePlanArrayCodecBinary).Encode
+     0.14s  1.01% 28.14%      0.14s  1.01%  internal/runtime/maps.ctrlGroup.matchH2
+     0.14s  1.01% 29.15%      0.14s  1.01%  runtime.nextFreeFast (inline)
+     0.14s  1.01% 30.15%      0.43s  3.09%  runtime.scanObjectsSmall
+     0.13s  0.93% 31.08%      0.13s  0.93%  runtime.findObject
+     0.13s  0.93% 32.02%      0.13s  0.93%  runtime.spanClass.sizeclass (inline)
+     0.11s  0.79% 32.81%      0.11s  0.79%  context.(*valueCtx).Done
+     0.10s  0.72% 33.52%      0.10s  0.72%  internal/runtime/maps.h2
+     0.10s  0.72% 34.24%      0.10s  0.72%  internal/sync.(*Mutex).Lock
+     0.10s  0.72% 34.96%      0.10s  0.72%  runtime.memclrNoHeapPointers
+     0.09s  0.65% 35.61%      0.23s  1.65%  go.opentelemetry.io/otel/sdk/trace.(*recordingSpan).SetAttributes
+     0.09s  0.65% 36.25%      0.12s  0.86%  runtime.step
+     0.08s  0.57% 36.83%      1.14s  8.18%  github.com/jackc/pgx/v5/pgproto3.(*Frontend).Receive
+     0.08s  0.57% 37.40%      0.08s  0.57%  internal/runtime/maps.(*Map).Used
+     0.08s  0.57% 37.98%      0.17s  1.22%  regexp.(*Regexp).tryBacktrack
+     0.08s  0.57% 38.55%      0.22s  1.58%  runtime.(*unwinder).resolveInternal
+     0.08s  0.57% 39.12%      1.48s 10.62%  runtime.mallocgc
+     0.08s  0.57% 39.70%      0.10s  0.72%  runtime.mallocgcSmallScanNoHeaderSC6
+     0.08s  0.57% 40.27%      0.15s  1.08%  runtime.mallocgcSmallScanNoHeaderSC7
+     0.08s  0.57% 40.85%      0.21s  1.51%  runtime.mallocgcTinySC2
+     0.08s  0.57% 41.42%      0.23s  1.65%  runtime.pcvalue
+     0.07s   0.5% 41.92%      0.07s   0.5%  runtime.(*spanSet).push

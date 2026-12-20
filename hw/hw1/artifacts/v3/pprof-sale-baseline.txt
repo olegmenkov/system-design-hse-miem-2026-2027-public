@@ -1,0 +1,34 @@
+File: soldout
+Build ID: 1a28c226feab98b517d27d7c3f44db8e85db9326
+Type: cpu
+Time: 2026-12-08 21:04:16 MSK
+Duration: 20s, Total samples = 16.30s (81.50%)
+Showing nodes accounting for 6.99s, 42.88% of 16.30s total
+Dropped 869 nodes (cum <= 0.08s)
+Showing top 25 nodes out of 352
+      flat  flat%   sum%        cum   cum%
+     1.93s 11.84% 11.84%      1.93s 11.84%  internal/runtime/syscall/linux.Syscall6
+     0.75s  4.60% 16.44%      0.75s  4.60%  runtime.memmove
+     0.61s  3.74% 20.18%      1.13s  6.93%  runtime.tryDeferToSpanScan
+     0.37s  2.27% 22.45%      0.37s  2.27%  runtime.spanClass.sizeclass (inline)
+     0.28s  1.72% 24.17%      0.85s  5.21%  runtime.scanObjectsSmall
+     0.23s  1.41% 25.58%      0.23s  1.41%  runtime.memclrNoHeapPointers
+     0.22s  1.35% 26.93%      0.27s  1.66%  github.com/nikolaysavelev/soldout/internal/booking/domain.rowSegments.func1
+     0.22s  1.35% 28.28%      0.26s  1.60%  runtime.findObject
+     0.21s  1.29% 29.57%      0.42s  2.58%  runtime.(*unwinder).resolveInternal
+     0.21s  1.29% 30.86%      0.46s  2.82%  runtime.mapaccess2_fast64
+     0.20s  1.23% 32.09%      0.20s  1.23%  internal/runtime/maps.ctrlGroup.matchH2 (inline)
+     0.16s  0.98% 33.07%      0.17s  1.04%  runtime.(*spanSet).push
+     0.16s  0.98% 34.05%      0.49s  3.01%  runtime.scanblock
+     0.14s  0.86% 34.91%      0.15s  0.92%  runtime.findfunc
+     0.14s  0.86% 35.77%      0.42s  2.58%  runtime.pcvalue
+     0.14s  0.86% 36.63%      0.18s  1.10%  runtime.step
+     0.13s   0.8% 37.42%      3.34s 20.49%  github.com/nikolaysavelev/soldout/internal/booking/domain.rowSegments
+     0.13s   0.8% 38.22%      1.01s  6.20%  runtime.typedmemmove
+     0.12s  0.74% 38.96%      1.13s  6.93%  internal/reflectlite.typedmemmove
+     0.12s  0.74% 39.69%      0.53s  3.25%  runtime.bulkBarrierPreWrite
+     0.11s  0.67% 40.37%      0.68s  4.17%  github.com/jackc/pgx/v5/pgtype.(*encodePlanArrayCodecBinary).Encode
+     0.11s  0.67% 41.04%      1.25s  7.67%  internal/reflectlite.Swapper.func9
+     0.10s  0.61% 41.66%      1.49s  9.14%  runtime.growslice
+     0.10s  0.61% 42.27%      1.13s  6.93%  runtime.scanSpan
+     0.10s  0.61% 42.88%      1.16s  7.12%  sort.insertionSort_func

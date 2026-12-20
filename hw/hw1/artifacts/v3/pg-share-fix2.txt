@@ -1,0 +1,18 @@
+               q                | calls  | calls_pct | exec_s | exec_pct 
+--------------------------------+--------+-----------+--------+----------
+ catalog.bump_sector_version    |  94441 |       5.6 |  102.1 |     29.3
+ booking.insert_hold            |  68889 |       4.1 |   99.3 |     28.5
+ booking.taken_seats            |  69191 |       4.1 |   47.8 |     13.7
+ SELECT $2 FROM ONLY "public"." | 289416 |      17.3 |   20.0 |      5.7
+ booking.update_hold            |  52935 |       3.2 |   12.1 |      3.5
+ queue.insert_admission         |  47271 |       2.8 |    8.6 |      2.5
+ booking.insert_group           |  50240 |       3.0 |    6.9 |      2.0
+ booking.insert_order_item      |  14962 |       0.9 |    6.4 |      1.8
+ booking.get_order              |  14567 |       0.9 |    5.2 |      1.5
+ booking.count_user_holds       |  69201 |       4.1 |    5.1 |      1.5
+ catalog.projection_upsert      |  59307 |       3.5 |    4.2 |      1.2
+ catalog.get_event              |  94543 |       5.7 |    3.5 |      1.0
+ booking.get_group_by_key       |  47497 |       2.8 |    3.4 |      1.0
+ catalog.seat_sector            |  94444 |       5.6 |    2.7 |      0.8
+(14 rows)
+

@@ -88,6 +88,9 @@ func (e OrderPaidEvent) EventType() string     { return EventTypeOrderPaid }
 // MaxTicketsPerUser — FR-7: не более 4 билетов на пользователя на мероприятие.
 const MaxTicketsPerUser = 4
 
+// MinGroupSize — V3: в группе от 2 до MaxTicketsPerUser мест.
+const MinGroupSize = 2
+
 // Hold — удержание места.
 type Hold struct {
 	ID        uuid.UUID  `json:"id"`
@@ -95,8 +98,25 @@ type Hold struct {
 	SeatID    int64      `json:"seat_id"`
 	UserID    uuid.UUID  `json:"user_id"`
 	Status    HoldStatus `json:"status"`
+	GroupID   *uuid.UUID `json:"group_id,omitempty"` // V3: группа мест рядом
 	ExpiresAt time.Time  `json:"expires_at"`
 	CreatedAt time.Time  `json:"created_at"`
+}
+
+// Group — группа мест рядом (HW1, V3): N hold'ов одного пользователя подряд в одном ряду.
+type Group struct {
+	ID        uuid.UUID  `json:"id"`
+	EventID   uuid.UUID  `json:"event_id"`
+	SectorID  uuid.UUID  `json:"sector_id"`
+	UserID    uuid.UUID  `json:"user_id"`
+	N         int        `json:"n"`
+	Row       int        `json:"row"`
+	SeatFrom  int        `json:"seat_from"`
+	SeatTo    int        `json:"seat_to"`
+	Status    HoldStatus `json:"status"`
+	ExpiresAt time.Time  `json:"expires_at"`
+	CreatedAt time.Time  `json:"created_at"`
+	Holds     []Hold     `json:"holds"`
 }
 
 // Order — заказ.
@@ -120,6 +140,17 @@ type CreateHoldInput struct {
 	SeatID         int64
 	UserID         uuid.UUID
 	AdmissionToken string
+}
+
+// CreateGroupInput — POST /v1/hold-groups (V3).
+type CreateGroupInput struct {
+	EventID        uuid.UUID
+	SectorID       uuid.UUID
+	UserID         uuid.UUID
+	N              int
+	Row            int // 0 — любой ряд
+	AdmissionToken string
+	IdempotencyKey string
 }
 
 // CreateOrderInput — POST /v1/orders.
@@ -154,6 +185,13 @@ var (
 	ErrIdempotencyConflict = errors.New("booking: Idempotency-Key уже использован с другими параметрами")
 	ErrValidation          = errors.New("booking: некорректные данные")
 	ErrAdmissionRequired   = errors.New("booking: нужен действующий токен допуска (X-Admission-Token)")
+
+	// V3 «Друзья рядом»
+	ErrGroupNotFound   = errors.New("booking: группа не найдена")
+	ErrNoAdjacentSeats = errors.New("booking: в секторе нет столько свободных мест подряд")
+	ErrSeatsContended  = errors.New("booking: места рядом заняли быстрее, повторите запрос")
+	ErrGroupPartial    = errors.New("booking: группа снимается и оформляется только целиком")
+	ErrSectorNotSeated = errors.New("booking: в секторе нет нумерованных мест")
 )
 
 // PaymentGateway — порт к модулю payment (реализует payment/app).
@@ -206,6 +244,9 @@ type Service interface {
 	CreateHold(ctx context.Context, in CreateHoldInput) (Hold, error)
 	ReleaseHold(ctx context.Context, holdID uuid.UUID) error
 	GetHold(ctx context.Context, holdID uuid.UUID) (Hold, error)
+	CreateGroupHold(ctx context.Context, in CreateGroupInput) (Group, bool, error) // bool: true — группа создана, false — повтор
+	GetGroup(ctx context.Context, groupID uuid.UUID) (Group, error)
+	ReleaseGroup(ctx context.Context, groupID uuid.UUID) error
 	CreateOrder(ctx context.Context, in CreateOrderInput) (Order, bool, error) // bool: true — заказ создан, false — повтор
 	PayOrder(ctx context.Context, in PayOrderInput) (Order, error)
 	GetOrder(ctx context.Context, orderID uuid.UUID) (Order, error)

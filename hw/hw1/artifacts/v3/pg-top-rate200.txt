@@ -1,0 +1,19 @@
+ calls  | total_ms | mean_ms |   rows   |                                           query                                            
+--------+----------+---------+----------+--------------------------------------------------------------------------------------------
+  62460 |  83817.8 |    1.34 |    62460 | /* booking.insert_hold */ INSERT INTO holds (id, event_id, seat_id, user_id, status, expir
+  67877 |  40661.5 |    0.60 |    67877 | /* catalog.bump_sector_version */ INSERT INTO catalog_sector_version (event_id, sector_id,
+  61737 |  31559.8 |    0.51 | 13280300 | /* booking.taken_seats */ SELECT seat_id FROM holds WHERE event_id = $1 AND seat_id = ANY(
+  52679 |   9517.6 |    0.18 |    52679 | /* booking.update_hold */ UPDATE holds SET status = $2, expires_at = $3 WHERE id = $1
+  47667 |   5788.0 |    0.12 |    47667 | /* booking.insert_group */ INSERT INTO hold_groups (id, event_id, sector_id, user_id, n, r
+ 106850 |   5664.6 |    0.05 |   106850 | SELECT $2 FROM ONLY "public"."events" x WHERE "id" OPERATOR(pg_catalog.=) $1 FOR KEY SHARE
+  39755 |   5361.8 |    0.13 |    39755 | /* queue.insert_admission */ INSERT INTO admissions (token, event_id, user_id, issued_at, 
+  62460 |   5295.1 |    0.08 |    62460 | SELECT $2 FROM ONLY "public"."seats" x WHERE "id" OPERATOR(pg_catalog.=) $1 FOR KEY SHARE 
+  46363 |   4450.7 |    0.10 |    46363 | /* catalog.projection_upsert */ INSERT INTO catalog_seat_state (event_id, seat_id, sector_
+  61737 |   4216.4 |    0.07 |    61737 | /* booking.count_user_holds */ SELECT count(*) FROM holds WHERE event_id = $1 AND user_id 
+  12407 |   3959.2 |    0.32 |    12407 | /* booking.insert_order_item */ INSERT INTO order_items (order_id, hold_id) VALUES ($1, $2
+  13905 |   3874.9 |    0.28 |    13905 | /* booking.get_order */ SELECT o.id, o.event_id, o.user_id, o.status, o.amount::text, o.id
+  62460 |   2680.9 |    0.04 |    62460 | SELECT $2 FROM ONLY "public"."hold_groups" x WHERE "id" OPERATOR(pg_catalog.=) $1 FOR KEY 
+  67880 |   2440.9 |    0.04 |    67880 | /* catalog.seat_sector */ SELECT sector_id FROM seats WHERE id = $1
+  12407 |   2412.8 |    0.19 |    12407 | /* ticketing.insert */ INSERT INTO tickets (id, order_id, event_id, seat_id, code, issued_
+(15 rows)
+

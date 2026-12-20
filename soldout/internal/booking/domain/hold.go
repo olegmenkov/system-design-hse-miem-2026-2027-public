@@ -17,6 +17,7 @@ type Hold struct {
 	SeatID    int64
 	UserID    uuid.UUID
 	Status    api.HoldStatus
+	GroupID   *uuid.UUID // V3: группа мест рядом; nil — одиночный hold
 	ExpiresAt time.Time
 	CreatedAt time.Time
 }
@@ -59,7 +60,10 @@ func (h *Hold) Confirm(now time.Time) error {
 // CanHoldMore — FR-7: пользователь с current активными/подтверждёнными hold может взять ещё одно.
 func CanHoldMore(current int) bool { return current < api.MaxTicketsPerUser }
 
+// CanHoldSeats — FR-V3-8: то же для группы из n мест.
+func CanHoldSeats(current, n int) bool { return current+n <= api.MaxTicketsPerUser }
+
 // ToAPI — DTO.
 func (h Hold) ToAPI() api.Hold {
-	return api.Hold{ID: h.ID, EventID: h.EventID, SeatID: h.SeatID, UserID: h.UserID, Status: h.Status, ExpiresAt: h.ExpiresAt, CreatedAt: h.CreatedAt}
+	return api.Hold{ID: h.ID, EventID: h.EventID, SeatID: h.SeatID, UserID: h.UserID, Status: h.Status, GroupID: h.GroupID, ExpiresAt: h.ExpiresAt, CreatedAt: h.CreatedAt}
 }

@@ -1,0 +1,5 @@
+booking_group_hold_total{outcome="contended"} 5148
+booking_group_hold_total{outcome="created"} 22820
+booking_group_hold_total{outcome="error"} 352
+booking_group_hold_total{outcome="no_adjacent"} 18951
+booking_group_hold_total{outcome="repeat"} 226

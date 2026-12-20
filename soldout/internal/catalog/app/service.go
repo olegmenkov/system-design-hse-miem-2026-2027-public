@@ -11,6 +11,7 @@ import (
 	"errors"
 	"fmt"
 	"log/slog"
+	"sort"
 	"time"
 
 	"sync"
@@ -74,6 +75,7 @@ type Service struct {
 	logger  *slog.Logger
 	sf      singleflight.Group
 	seats   sync.Map // sectorID → []domain.Seat: то же для сборки карты (1 000 строк не читаются из БД на каждый промах)
+	layouts sync.Map // sectorID → api.SectorLayout (V3): раскладка зала не меняется
 	refresh singleflight.Group
 }
 
@@ -236,6 +238,34 @@ func (s *Service) sectorSeats(ctx context.Context, sectorID uuid.UUID) ([]domain
 	}
 	s.seats.Store(sectorID, seats)
 	return seats, nil
+}
+
+// SectorLayout — места сектора по ряду и номеру (HW1, V3); после первого чтения — из памяти.
+func (s *Service) SectorLayout(ctx context.Context, sectorID uuid.UUID) (api.SectorLayout, error) {
+	if v, ok := s.layouts.Load(sectorID); ok {
+		return v.(api.SectorLayout), nil
+	}
+	sec, err := s.repo.GetSector(ctx, sectorID)
+	if err != nil {
+		return api.SectorLayout{}, err
+	}
+	seats, err := s.sectorSeats(ctx, sectorID)
+	if err != nil {
+		return api.SectorLayout{}, err
+	}
+	layout := api.SectorLayout{VenueID: sec.VenueID, Kind: sec.Kind}
+	for _, seat := range seats {
+		layout.Seats = append(layout.Seats, seat.ToAPI())
+	}
+	sort.Slice(layout.Seats, func(i, j int) bool {
+		a, b := layout.Seats[i], layout.Seats[j]
+		if a.RowNo != b.RowNo {
+			return a.RowNo < b.RowNo
+		}
+		return a.SeatNo < b.SeatNo
+	})
+	s.layouts.Store(sectorID, layout)
+	return layout, nil
 }
 
 // HandleSeatState — подписчик eventbus: проекция + версия сектора в транзакции, затем инвалидация кэша.

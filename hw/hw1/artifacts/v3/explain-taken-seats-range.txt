@@ -1,0 +1,12 @@
+                                                            QUERY PLAN                                                            
+----------------------------------------------------------------------------------------------------------------------------------
+ Index Only Scan using holds_taken_uidx on holds  (cost=0.28..13.91 rows=250 width=8) (actual time=0.080..0.332 rows=289 loops=1)
+   Index Cond: ((event_id = '10000000-0000-4000-8000-000000000003'::uuid) AND (seat_id >= 179001) AND (seat_id <= 180000))
+   Heap Fetches: 194
+   Buffers: shared hit=79
+ Planning:
+   Buffers: shared hit=226
+ Planning Time: 1.727 ms
+ Execution Time: 0.378 ms
+(8 rows)
+

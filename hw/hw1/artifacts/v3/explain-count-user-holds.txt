@@ -1,0 +1,14 @@
+                                                                  QUERY PLAN                                                                  
+----------------------------------------------------------------------------------------------------------------------------------------------
+ Aggregate  (cost=4.30..4.31 rows=1 width=8) (actual time=0.036..0.037 rows=1 loops=1)
+   Buffers: shared hit=2
+   ->  Index Only Scan using holds_user_active_idx on holds  (cost=0.28..4.30 rows=1 width=0) (actual time=0.034..0.034 rows=0 loops=1)
+         Index Cond: ((event_id = '10000000-0000-4000-8000-000000000003'::uuid) AND (user_id = '0f60693b-9a16-48cd-a9f9-d5d4a5e67792'::uuid))
+         Heap Fetches: 0
+         Buffers: shared hit=2
+ Planning:
+   Buffers: shared hit=245
+ Planning Time: 1.826 ms
+ Execution Time: 0.088 ms
+(10 rows)
+

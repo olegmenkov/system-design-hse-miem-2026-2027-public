@@ -1,0 +1,285 @@
+--- t=5s
+LWLock/WALWrite||3
+Client/ClientRead|booking.insert_group|3
+Client/ClientRead|booking.insert_hold|2
+Client/ClientRead|booking.count_user_holds|2
+Client/ClientRead|booking.get_order_locked|1
+Client/ClientRead|booking.group_holds_for_update|1
+Client/ClientRead|booking.get_order_by_key|1
+CPU/-|booking.count_user_holds|1
+--- t=10s
+Client/ClientRead|booking.insert_group|3
+Client/ClientRead|booking.insert_hold|3
+Client/ClientRead|booking.update_hold|2
+Client/ClientRead||2
+Client/ClientRead|booking.count_user_holds|2
+LWLock/WALWrite|ticketing.insert|1
+Client/ClientRead|booking.group_holds_for_update|1
+Client/ClientRead|booking.holds_for_update|1
+--- t=15s
+Client/ClientRead|booking.insert_hold|6
+Client/ClientRead||5
+Client/ClientRead|booking.count_user_holds|2
+CPU/-|booking.taken_seats|2
+Client/ClientRead|booking.insert_order|1
+Client/ClientRead|booking.lock_user|1
+IO/WalSync|queue.insert_admission|1
+--- t=20s
+Client/ClientRead|booking.insert_group|3
+Client/ClientRead|booking.count_user_holds|2
+Client/ClientRead|booking.group_holds_for_update|1
+CPU/-||1
+Client/ClientRead|booking.lock_user|1
+Client/ClientRead|booking.update_hold|1
+Client/ClientRead|catalog.bump_sector_version|1
+--- t=25s
+Client/ClientRead|booking.holds_for_update|4
+Client/ClientRead|booking.update_hold|3
+Client/ClientRead||2
+Client/ClientRead|booking.group_holds_for_update|2
+CPU/-|booking.taken_seats|1
+IO/WalSync||1
+Client/ClientRead|booking.count_user_holds|1
+Client/ClientRead|booking.insert_order|1
+--- t=30s
+Client/ClientRead|booking.insert_hold|3
+Client/ClientRead|booking.insert_group|3
+CPU/-|booking.taken_seats|2
+Client/ClientRead||2
+Client/ClientRead|booking.count_user_holds|1
+CPU/-|booking.insert_order_item|1
+Client/ClientRead|booking.lock_user|1
+Client/ClientRead|queue.insert_admission|1
+--- t=35s
+Client/ClientRead||3
+Client/ClientRead|booking.count_user_holds|2
+Client/ClientRead|booking.insert_group|1
+Client/ClientRead|booking.insert_order|1
+Client/ClientRead|booking.update_hold|1
+CPU/-|booking.get_order|1
+IO/WalSync|queue.insert_admission|1
+CPU/-|booking.lock_user|1
+--- t=40s
+Client/ClientRead|booking.holds_for_update|1
+Client/ClientRead|booking.insert_order_item|1
+Client/ClientRead|catalog.bump_sector_version|1
+Client/ClientRead|catalog.projection_delete|1
+--- t=45s
+Client/ClientRead|booking.insert_hold|6
+Client/ClientRead|booking.insert_group|4
+Client/ClientRead||2
+Client/ClientRead|booking.group_size|1
+Client/ClientRead|booking.lock_user|1
+Client/ClientRead|booking.update_order|1
+CPU/-|booking.get_order_locked|1
+LWLock/WALWrite|queue.insert_admission|1
+--- t=50s
+Client/ClientRead||5
+Client/ClientRead|booking.insert_group|4
+Client/ClientRead|booking.lock_user|3
+Client/ClientRead|booking.insert_hold|3
+Client/ClientRead|booking.update_hold|1
+Client/ClientRead|catalog.projection_delete|1
+Client/ClientRead|booking.count_user_holds|1
+--- t=55s
+Client/ClientRead|booking.lock_user|5
+Client/ClientRead|booking.insert_group|4
+Client/ClientRead|booking.count_user_holds|2
+CPU/-|booking.insert_hold|2
+CPU/-|booking.insert_group|1
+IO/WalSync||1
+Client/ClientRead|booking.holds_for_update|1
+Client/ClientRead|booking.insert_hold|1
+--- t=60s
+LWLock/WALWrite||4
+Client/ClientRead||3
+CPU/-|booking.taken_seats|2
+CPU/-|booking.count_user_holds|2
+Client/ClientRead|booking.lock_user|1
+Client/ClientRead|booking.taken_seats|1
+Client/ClientRead|booking.update_hold|1
+IO/WalSync||1
+--- t=65s
+Client/ClientRead|booking.count_user_holds|3
+Client/ClientRead|booking.insert_group|2
+Client/ClientRead||2
+CPU/-|booking.insert_group|2
+IO/WalSync|queue.insert_admission|1
+LWLock/WALWrite|payment.insert|1
+CPU/-|booking.taken_seats|1
+Client/ClientRead|booking.insert_hold|1
+--- t=70s
+Client/ClientRead|booking.count_user_holds|6
+Client/ClientRead|booking.group_holds_for_update|1
+Client/ClientRead|booking.group_size|1
+Client/ClientRead|booking.holds_for_update|1
+Client/ClientRead|booking.insert_group|1
+Client/ClientRead|booking.lock_user|1
+Client/ClientRead|booking.update_hold|1
+Client/ClientRead|catalog.seat_sector|1
+--- t=75s
+Client/ClientRead|booking.insert_hold|4
+Client/ClientRead|booking.insert_group|2
+Client/ClientRead|booking.lock_user|1
+Client/ClientRead|booking.taken_seats|1
+Client/ClientRead|booking.update_hold|1
+Client/ClientRead||1
+IO/WalSync||1
+LWLock/WALWrite|queue.insert_admission|1
+--- t=80s
+Client/ClientRead|booking.update_hold|2
+Client/ClientRead||2
+Client/ClientRead|booking.insert_group|2
+IO/WalSync|queue.insert_admission|1
+IO/WalWrite|queue.insert_admission|1
+LWLock/WALWrite|queue.insert_admission|1
+CPU/-|queue.insert_admission|1
+LWLock/WALWrite||1
+--- t=85s
+Client/ClientRead|booking.insert_hold|4
+LWLock/WALWrite|queue.insert_admission|4
+Client/ClientRead|booking.count_user_holds|2
+Client/ClientRead|booking.insert_group|1
+Client/ClientRead|booking.insert_order|1
+Client/ClientRead|catalog.get_event|1
+Client/ClientRead||1
+IO/WalSync|queue.insert_admission|1
+--- t=90s
+Client/ClientRead|booking.lock_user|5
+Client/ClientRead|booking.insert_group|4
+Client/ClientRead|booking.insert_hold|3
+Client/ClientRead||2
+CPU/-|booking.taken_seats|2
+LWLock/WALWrite|queue.insert_admission|1
+Client/ClientRead|booking.count_user_holds|1
+Client/ClientRead|booking.lock_order|1
+--- t=95s
+LWLock/WALWrite||6
+LWLock/WALWrite|queue.insert_admission|5
+CPU/-|queue.insert_admission|1
+Client/ClientRead||1
+--- t=100s
+LWLock/WALWrite|queue.insert_admission|4
+Client/ClientRead|booking.lock_user|2
+CPU/-|booking.insert_hold|1
+CPU/-|booking.update_hold|1
+Client/ClientRead|booking.count_user_holds|1
+Client/ClientRead|booking.insert_hold|1
+CPU/-|booking.get_group_by_key|1
+Client/ClientRead|catalog.seat_sector|1
+--- t=105s
+Client/ClientRead|booking.lock_user|4
+Client/ClientRead|booking.insert_group|2
+CPU/-|queue.insert_admission|2
+Client/ClientRead|booking.lock_order|2
+Client/ClientRead||1
+Client/ClientRead|booking.holds_for_update|1
+Client/ClientRead|booking.update_hold|1
+Client/ClientRead|catalog.bump_sector_version|1
+--- t=110s
+Client/ClientRead|booking.insert_group|4
+Client/ClientRead|booking.count_user_holds|3
+Client/ClientRead|booking.insert_hold|3
+Client/ClientRead|booking.taken_seats|1
+Client/ClientRead||1
+IO/WalSync||1
+LWLock/WALWrite|payment.insert|1
+LWLock/WALWrite|queue.insert_admission|1
+--- t=115s
+CPU/-|booking.insert_order|1
+CPU/-||1
+--- t=120s
+LWLock/WALWrite|queue.insert_admission|4
+Client/ClientRead|booking.get_group_by_key|1
+Client/ClientRead|booking.insert_group|1
+Client/ClientRead|booking.insert_hold|1
+Client/ClientRead|booking.update_hold|1
+Client/ClientRead||1
+IO/WalSync|queue.insert_admission|1
+Client/ClientRead|booking.count_user_holds|1
+--- t=125s
+Client/ClientRead|booking.insert_group|6
+Client/ClientRead|booking.insert_hold|3
+Client/ClientRead||3
+CPU/-|booking.insert_hold|2
+Client/ClientRead|booking.count_user_holds|2
+CPU/-|booking.insert_group|2
+Client/ClientRead|booking.lock_user|2
+--- t=130s
+Client/ClientRead|booking.insert_hold|7
+Client/ClientRead|booking.insert_group|2
+Client/ClientRead||2
+Client/ClientRead|booking.count_user_holds|1
+Timeout/VacuumDelay||1
+--- t=135s
+Client/ClientRead|booking.insert_group|4
+LWLock/WALWrite|queue.insert_admission|3
+Client/ClientRead||2
+Client/ClientRead|booking.lock_user|2
+Lock/transactionid|booking.insert_hold|1
+Client/ClientRead|booking.insert_hold|1
+IO/WalSync|queue.insert_admission|1
+Client/ClientRead|booking.count_user_holds|1
+--- t=140s
+Client/ClientRead|booking.insert_hold|4
+Client/ClientRead|booking.count_user_holds|3
+CPU/-|booking.count_user_holds|2
+Client/ClientRead|booking.lock_user|2
+Client/ClientRead|booking.insert_group|1
+CPU/-||1
+LWLock/WALWrite||1
+Client/ClientRead|booking.update_hold|1
+--- t=145s
+Client/ClientRead|booking.insert_group|4
+Client/ClientRead|booking.count_user_holds|4
+Client/ClientRead||2
+CPU/-|booking.insert_group|2
+Client/ClientRead|booking.lock_user|2
+CPU/-|booking.count_user_holds|2
+Client/ClientRead|catalog.projection_delete|1
+CPU/-|booking.taken_seats|1
+--- t=150s
+Client/ClientRead|booking.lock_user|2
+Client/ClientRead|booking.insert_group|2
+Client/ClientRead||2
+Client/ClientRead|booking.count_user_holds|2
+LWLock/LockManager|booking.insert_hold|2
+Client/ClientRead|queue.insert_admission|1
+IO/WalSync||1
+Client/ClientRead|booking.insert_hold|1
+--- t=155s
+Client/ClientRead|booking.insert_group|4
+Lock/transactionid|booking.insert_hold|4
+Client/ClientRead|booking.insert_hold|2
+Client/ClientRead|booking.count_user_holds|1
+CPU/-||1
+CPU/-|booking.lock_user|1
+Client/ClientRead|booking.lock_user|1
+Client/ClientRead|catalog.bump_sector_version|1
+--- t=160s
+Client/ClientRead|booking.count_user_holds|5
+Client/ClientRead|booking.lock_user|4
+Client/ClientRead||2
+CPU/-||2
+Client/ClientRead|booking.insert_group|2
+Client/ClientRead|catalog.bump_sector_version|2
+LWLock/WALWrite|queue.insert_admission|1
+IO/WalSync|queue.insert_admission|1
+--- t=165s
+Client/ClientRead|booking.insert_hold|3
+Client/ClientRead|booking.lock_user|2
+Client/ClientRead|booking.count_user_holds|2
+LWLock/WALWrite|queue.insert_admission|2
+Client/ClientRead||1
+IO/WalSync|queue.insert_admission|1
+Client/ClientRead|booking.taken_seats|1
+CPU/-||1
+--- t=170s
+Lock/transactionid|booking.insert_hold|9
+Client/ClientRead|booking.insert_group|2
+Client/ClientRead||2
+CPU/-|booking.insert_group|1
+IO/WalSync||1
+LWLock/WALWrite|queue.insert_admission|1
+Client/ClientRead|booking.lock_user|1
+CPU/-|booking.insert_hold|1

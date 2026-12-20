@@ -93,6 +93,16 @@ func (e *Expirer) tick(ctx context.Context) {
 		case <-time.After(e.pause):
 		}
 	}
+	// HW1 (V3): группы истекают отдельным запросом и только целиком (FR-V3-6, I9).
+	groupHolds, err := e.store.ExpireGroupsBatch(ctx, time.Now(), e.batchSize)
+	if err != nil {
+		e.logger.ErrorContext(ctx, "expirer: группы", "err", err)
+		return
+	}
+	total += len(groupHolds)
+	if len(groupHolds) > 0 && e.onRelease != nil {
+		e.onRelease(ctx, groupHolds)
+	}
 	orders, err := e.store.ExpireOrders(ctx, time.Now())
 	if err != nil {
 		e.logger.ErrorContext(ctx, "expirer: orders", "err", err)

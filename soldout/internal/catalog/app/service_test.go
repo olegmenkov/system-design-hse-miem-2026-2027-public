@@ -103,3 +103,50 @@ func TestSectorSeatMap_SingleflightOnMiss(t *testing.T) {
 		t.Fatalf("ожидалось одно фоновое обновление (2 запроса к БД всего), получено %d", n)
 	}
 }
+
+// layoutRepo отдаёт места сектора вперемешку и считает чтения раскладки.
+type layoutRepo struct {
+	Repository
+	sector domain.Sector
+	seats  []domain.Seat
+	calls  atomic.Int64
+}
+
+func (f *layoutRepo) GetSector(context.Context, uuid.UUID) (domain.Sector, error) {
+	f.calls.Add(1)
+	return f.sector, nil
+}
+func (f *layoutRepo) SeatsBySector(context.Context, uuid.UUID) ([]domain.Seat, error) {
+	return f.seats, nil
+}
+
+// HW1, V3: раскладка отсортирована по ряду и номеру и после первого чтения берётся из памяти.
+func TestSectorLayout_SortedAndCached(t *testing.T) {
+	sec := domain.Sector{ID: uuid.New(), VenueID: uuid.New(), Kind: api.SectorSeated}
+	repo := &layoutRepo{sector: sec, seats: []domain.Seat{
+		{ID: 4, RowNo: 2, SeatNo: 1},
+		{ID: 2, RowNo: 1, SeatNo: 2},
+		{ID: 1, RowNo: 1, SeatNo: 1},
+	}}
+	svc := New(repo, nil, Options{}, nil, slog.Default())
+
+	for i := 0; i < 3; i++ {
+		layout, err := svc.SectorLayout(context.Background(), sec.ID)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if layout.Kind != api.SectorSeated || layout.VenueID != sec.VenueID {
+			t.Fatalf("сектор: %+v", layout)
+		}
+		var ids []int64
+		for _, s := range layout.Seats {
+			ids = append(ids, s.ID)
+		}
+		if len(ids) != 3 || ids[0] != 1 || ids[1] != 2 || ids[2] != 4 {
+			t.Fatalf("порядок мест: %v, ожидали [1 2 4]", ids)
+		}
+	}
+	if n := repo.calls.Load(); n != 1 {
+		t.Fatalf("раскладка читалась из БД %d раз, ожидали 1", n)
+	}
+}

@@ -24,6 +24,8 @@ import (
 
 // Tx — операции внутри транзакции.
 type Tx interface {
+	// LockUser — блокировка пользователя на мероприятии (FR-V3-8); берётся раньше блокировки места.
+	LockUser(ctx context.Context, eventID, userID uuid.UUID) error
 	LockSeat(ctx context.Context, eventID uuid.UUID, seatID int64) error
 	CountUserHolds(ctx context.Context, eventID, userID uuid.UUID) (int, error)
 	SeatSold(ctx context.Context, eventID uuid.UUID, seatID int64) (bool, error)
@@ -36,6 +38,11 @@ type Tx interface {
 	UpdateOrder(ctx context.Context, o domain.Order) error
 	// AppendOutbox — событие в outbox в этой же транзакции (занятие 4): commit публикует, rollback отменяет.
 	AppendOutbox(ctx context.Context, e api.OrderPaidEvent) error
+	// V3: группа мест рядом
+	TakenSeats(ctx context.Context, eventID uuid.UUID, seatIDs []int64) (map[int64]bool, error)
+	InsertGroup(ctx context.Context, g domain.Group) error
+	GetGroupHoldsForUpdate(ctx context.Context, groupID uuid.UUID) ([]domain.Hold, error)
+	GroupSize(ctx context.Context, groupID uuid.UUID) (int, error)
 }
 
 // Store — хранилище booking (реализация в adapters/pg).
@@ -50,6 +57,10 @@ type Store interface {
 	ExpireHoldsBatch(ctx context.Context, now time.Time, limit int) ([]ReleasedHold, error)
 	ExpireOrders(ctx context.Context, now time.Time) (int64, error)
 	CountActiveHolds(ctx context.Context) (int64, error)
+	// V3: группа мест рядом
+	GetGroup(ctx context.Context, id uuid.UUID) (domain.Group, []domain.Hold, error)
+	FindGroupByKey(ctx context.Context, key string) (domain.Group, []domain.Hold, error)
+	ExpireGroupsBatch(ctx context.Context, now time.Time, limit int) ([]ReleasedHold, error)
 }
 
 // ReleasedHold — hold, освобождённый expirer'ом (для событий карты зала).
@@ -64,7 +75,8 @@ type Options struct {
 	HoldTTL          time.Duration
 	TicketPriceMinor int64
 	Faults           faults.Flags
-	Events           eventbus.Publisher // события SeatStateChanged после commit; nil = не публиковать
+	Events           eventbus.Publisher   // события SeatStateChanged после commit; nil = не публиковать
+	OnGroupHold      func(outcome string) // V3: исход группового hold для метрики; nil = не считать
 }
 
 // Service — реализация api.Service.
@@ -86,6 +98,9 @@ func New(store Store, catalog catalogapi.Service, queue queueapi.Service, paymen
 	}
 	if opts.Events == nil {
 		opts.Events = eventbus.Nop{}
+	}
+	if opts.OnGroupHold == nil {
+		opts.OnGroupHold = func(string) {}
 	}
 	return &Service{store: store, catalog: catalog, queue: queue, payment: payment, tickets: tickets, opts: opts, logger: logger, now: time.Now}
 }
@@ -120,6 +135,10 @@ func (s *Service) CreateHold(ctx context.Context, in api.CreateHoldInput) (api.H
 
 	hold := domain.NewHold(in.EventID, in.SeatID, in.UserID, s.now(), s.opts.HoldTTL)
 	err = s.store.InTx(ctx, func(tx Tx) error {
+		// HW1 (FR-V3-8): сначала пользователь, потом место — параллельные запросы не обойдут лимит 4.
+		if err := tx.LockUser(ctx, in.EventID, in.UserID); err != nil {
+			return err
+		}
 		// Сериализуем конкурентов на одно место. На L1 — без try-lock: очередь на «горячем» месте (см. занятие 2).
 		if err := tx.LockSeat(ctx, in.EventID, in.SeatID); err != nil {
 			return err
@@ -131,6 +150,11 @@ func (s *Service) CreateHold(ctx context.Context, in api.CreateHoldInput) (api.H
 		if !domain.CanHoldMore(n) {
 			return fmt.Errorf("%w: уже %d", api.ErrHoldLimit, n)
 		}
+		if err := tx.InsertHold(ctx, hold); !errors.Is(err, api.ErrSeatHeld) {
+			return err // nil — место наше
+		}
+		// HW1, оптимизация 3: проданное место отвергает тот же индекс, поэтому «продано ли» спрашиваем
+		// только при конфликте — чтобы ответить seat_sold, а не seat_held.
 		sold, err := tx.SeatSold(ctx, in.EventID, in.SeatID)
 		if err != nil {
 			return err
@@ -138,7 +162,7 @@ func (s *Service) CreateHold(ctx context.Context, in api.CreateHoldInput) (api.H
 		if sold {
 			return api.ErrSeatSold
 		}
-		return tx.InsertHold(ctx, hold) // I1: uniq_active_hold → ErrSeatHeld
+		return api.ErrSeatHeld
 	})
 	if err != nil {
 		return api.Hold{}, err
@@ -164,6 +188,9 @@ func (s *Service) ReleaseHold(ctx context.Context, holdID uuid.UUID) error {
 			return api.ErrHoldNotFound
 		}
 		h := holds[0]
+		if h.GroupID != nil {
+			return fmt.Errorf("%w: hold входит в группу %s, снимите её через DELETE /v1/hold-groups/{id}", api.ErrGroupPartial, *h.GroupID)
+		}
 		if err := h.Release(); err != nil {
 			return err
 		}
@@ -214,6 +241,9 @@ func (s *Service) CreateOrder(ctx context.Context, in api.CreateOrderInput) (api
 		}
 		order, err = domain.NewOrder(holds, in.UserID, in.IdempotencyKey, s.opts.TicketPriceMinor, s.now())
 		if err != nil {
+			return err
+		}
+		if err := checkWholeGroups(ctx, tx, holds); err != nil {
 			return err
 		}
 		busy, err := tx.HoldsInOpenOrders(ctx, order.HoldIDs)

@@ -1,12 +1,13 @@
 openapi: 3.1.0
 info:
   title: soldout API
-  version: "1.1.0-lesson-2"
+  version: "1.2.0-hw1-v3"
   description: |
     HTTP API системы продажи билетов `soldout` (модульный монолит, занятие 1).
     Аутентификации нет (появится на занятии 6 через Gravitee + Keycloak). Все мутирующие операции
     с внешним эффектом идемпотентны: `POST /v1/orders` — по заголовку `Idempotency-Key`,
-    `POST /v1/orders/{id}/pay` — по заказу (повтор возвращает тот же результат).
+    `POST /v1/orders/{id}/pay` — по заказу (повтор возвращает тот же результат),
+    `POST /v1/hold-groups` (HW1, вариация V3 «Друзья рядом») — по заголовку `Idempotency-Key`.
 servers:
   - url: http://localhost:8080
 tags:
@@ -145,6 +146,59 @@ paths:
         "204": { description: Снято }
         "404": { $ref: "#/components/responses/Error" }
         "409": { description: Hold не активен (`hold_state`) }
+        "422": { description: Hold входит в группу мест рядом — снимается только вся группа (`group_partial`) }
+
+  /v1/hold-groups:
+    post:
+      tags: [booking]
+      summary: Удержать N мест подряд в одном ряду сектора (HW1, V3 «Друзья рядом»), всё или ничего
+      description: Сервер сам выбирает отрезок — ближний к сцене ряд (или `row`), ближе к центру; до 3 попыток при гонке.
+      parameters:
+        - name: X-Admission-Token
+          in: header
+          required: true
+          schema: { type: string }
+        - name: Idempotency-Key
+          in: header
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [event_id, sector_id, user_id, n]
+              properties:
+                event_id: { type: string, format: uuid }
+                sector_id: { type: string, format: uuid }
+                user_id: { type: string, format: uuid }
+                n: { type: integer, minimum: 2, maximum: 4 }
+                row: { type: integer, minimum: 1, description: "Только этот ряд; нет поля — любой ряд" }
+      responses:
+        "201": { description: Группа удержана, content: { application/json: { schema: { $ref: "#/components/schemas/HoldGroup" } } } }
+        "200": { description: Повтор с тем же Idempotency-Key — та же группа в текущем состоянии, content: { application/json: { schema: { $ref: "#/components/schemas/HoldGroup" } } } }
+        "401": { description: Нет/недействителен токен допуска (`admission_required`) }
+        "404": { $ref: "#/components/responses/Error" }
+        "409": { description: Нет N свободных мест подряд (`no_adjacent_seats`), отрезки заняли конкуренты (`seats_contended`), продажи закрыты (`sales_closed`), ключ с другими параметрами или запрос с этим ключом ещё выполняется (`idempotency_conflict`) }
+        "422": { description: "Валидация (`validation`: n вне 2..4, нет Idempotency-Key), танцпол (`sector_not_seated`), сектор не с площадки мероприятия (`seat_not_in_event`), лимит 4 места с учётом группы (`hold_limit`)" }
+
+  /v1/hold-groups/{id}:
+    get:
+      tags: [booking]
+      summary: Группа мест рядом
+      parameters: [{ $ref: "#/components/parameters/UUIDPath" }]
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/HoldGroup" } } } }
+        "404": { $ref: "#/components/responses/Error" }
+    delete:
+      tags: [booking]
+      summary: Снять все места группы
+      parameters: [{ $ref: "#/components/parameters/UUIDPath" }]
+      responses:
+        "204": { description: Снято }
+        "404": { $ref: "#/components/responses/Error" }
+        "409": { description: Группа не активна — уже снята, истекла или оплачена (`hold_state`) }
 
   /v1/orders:
     post:
@@ -170,7 +224,7 @@ paths:
         "200": { description: Повтор с тем же Idempotency-Key — существующий заказ }
         "404": { $ref: "#/components/responses/Error" }
         "409": { description: Hold истёк/не активен/уже в заказе (`hold_state`), конфликт ключа (`idempotency_conflict`) }
-        "422": { description: Валидация, лимит 4, hold'ы разных пользователей/мероприятий }
+        "422": { description: "Валидация, лимит 4, hold'ы разных пользователей/мероприятий; в заказе часть группы мест рядом (`group_partial`)" }
 
   /v1/orders/{id}:
     get:
@@ -341,8 +395,25 @@ components:
         seat_id: { type: integer, format: int64 }
         user_id: { type: string, format: uuid }
         status: { type: string, enum: [active, released, confirmed] }
+        group_id: { type: string, format: uuid, description: "Есть, если hold входит в группу мест рядом (V3)" }
         expires_at: { type: string, format: date-time }
         created_at: { type: string, format: date-time }
+    HoldGroup:
+      type: object
+      description: Группа мест рядом (V3) — N hold одного пользователя в одном ряду, номера seat_from..seat_to подряд
+      properties:
+        id: { type: string, format: uuid }
+        event_id: { type: string, format: uuid }
+        sector_id: { type: string, format: uuid }
+        user_id: { type: string, format: uuid }
+        n: { type: integer, minimum: 2, maximum: 4 }
+        row: { type: integer }
+        seat_from: { type: integer }
+        seat_to: { type: integer }
+        status: { type: string, enum: [active, released, confirmed], description: "Общий статус всех hold группы" }
+        expires_at: { type: string, format: date-time }
+        created_at: { type: string, format: date-time }
+        holds: { type: array, items: { $ref: "#/components/schemas/Hold" } }
     Order:
       type: object
       properties:
