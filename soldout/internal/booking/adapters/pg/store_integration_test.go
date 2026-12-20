@@ -30,30 +30,7 @@ func TestConcurrentHolds_ExactlyOneWins(t *testing.T) {
 	ctx, cancel := context.WithTimeout(context.Background(), 90*time.Second)
 	defer cancel()
 
-	pgc, err := tcpostgres.Run(ctx, "postgres:17-alpine",
-		tcpostgres.WithDatabase("soldout"), tcpostgres.WithUsername("soldout"), tcpostgres.WithPassword("soldout"),
-		testcontainers.WithWaitStrategy(wait.ForLog("database system is ready to accept connections").WithOccurrence(2).WithStartupTimeout(60*time.Second)),
-	)
-	if err != nil {
-		t.Fatalf("postgres container: %v", err)
-	}
-	t.Cleanup(func() { _ = pgc.Terminate(context.Background()) })
-
-	url, err := pgc.ConnectionString(ctx, "sslmode=disable")
-	if err != nil {
-		t.Fatal(err)
-	}
-	if err := db.Migrate(ctx, url, slog.Default()); err != nil {
-		t.Fatalf("migrate: %v", err)
-	}
-	pool, err := db.NewPool(ctx, url, db.PoolOptions{MaxConns: 50}, nil)
-	if err != nil {
-		t.Fatal(err)
-	}
-	t.Cleanup(pool.Close)
-	if err := db.Seed(ctx, pool, 3000, nil); err != nil {
-		t.Fatalf("seed: %v", err)
-	}
+	pool := startDB(ctx, t)
 
 	eventID := uuid.MustParse("10000000-0000-4000-8000-000000000001")
 	venueID := uuid.MustParse("20000000-0000-4000-8000-000000000001")
@@ -157,6 +134,36 @@ func TestConcurrentHolds_ExactlyOneWins(t *testing.T) {
 	}
 }
 
+// startDB поднимает PostgreSQL в контейнере, применяет миграции и seed (3 мероприятия по 3 000 мест).
+func startDB(ctx context.Context, t *testing.T) *db.Pool {
+	t.Helper()
+	pgc, err := tcpostgres.Run(ctx, "postgres:17-alpine",
+		tcpostgres.WithDatabase("soldout"), tcpostgres.WithUsername("soldout"), tcpostgres.WithPassword("soldout"),
+		testcontainers.WithWaitStrategy(wait.ForLog("database system is ready to accept connections").WithOccurrence(2).WithStartupTimeout(60*time.Second)),
+	)
+	if err != nil {
+		t.Fatalf("postgres container: %v", err)
+	}
+	t.Cleanup(func() { _ = pgc.Terminate(context.Background()) })
+
+	url, err := pgc.ConnectionString(ctx, "sslmode=disable")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := db.Migrate(ctx, url, slog.Default()); err != nil {
+		t.Fatalf("migrate: %v", err)
+	}
+	pool, err := db.NewPool(ctx, url, db.PoolOptions{MaxConns: 50}, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(pool.Close)
+	if err := db.Seed(ctx, pool, 3000, nil); err != nil {
+		t.Fatalf("seed: %v", err)
+	}
+	return pool
+}
+
 type fakeCatalog struct{ eventID, venueID uuid.UUID }
 
 func (f fakeCatalog) ListEvents(context.Context) ([]catalogapi.Event, error) { return nil, nil }
@@ -174,6 +181,21 @@ func (f fakeCatalog) SeatMap(context.Context, uuid.UUID) (catalogapi.SeatMap, er
 }
 func (f fakeCatalog) SectorSeatMap(context.Context, uuid.UUID, uuid.UUID) (catalogapi.SectorSeatMapResult, error) {
 	return catalogapi.SectorSeatMapResult{}, nil
+}
+
+// SectorLayout — как в seed: сектор 1 — 20 рядов × 50 мест, id места = (ряд-1)*50 + номер; остальные — танцпол.
+func (f fakeCatalog) SectorLayout(_ context.Context, sectorID uuid.UUID) (catalogapi.SectorLayout, error) {
+	layout := catalogapi.SectorLayout{VenueID: f.venueID, Kind: catalogapi.SectorStanding}
+	if sectorID != seatedSector {
+		return layout, nil
+	}
+	layout.Kind = catalogapi.SectorSeated
+	for row := 1; row <= 20; row++ {
+		for num := 1; num <= 50; num++ {
+			layout.Seats = append(layout.Seats, catalogapi.Seat{ID: int64((row-1)*50 + num), SectorID: sectorID, VenueID: f.venueID, RowNo: row, SeatNo: num})
+		}
+	}
+	return layout, nil
 }
 func (f fakeCatalog) CreateEvent(context.Context, catalogapi.CreateEventInput) (catalogapi.Event, error) {
 	return catalogapi.Event{}, nil

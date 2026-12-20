@@ -99,6 +99,13 @@ type SeatMapSeat struct {
 	Status SeatStatus `json:"status"`
 }
 
+// SectorLayout — места сектора для группового hold (HW1, V3), по ряду и номеру. Срез общий — только для чтения.
+type SectorLayout struct {
+	VenueID uuid.UUID
+	Kind    SectorKind
+	Seats   []Seat
+}
+
 // CreateEventInput — данные для создания мероприятия (админ).
 type CreateEventInput struct {
 	Name        string    `json:"name"`
@@ -124,6 +131,7 @@ type Service interface {
 	GetSeat(ctx context.Context, seatID int64) (Seat, error)
 	SeatMap(ctx context.Context, eventID uuid.UUID) (SeatMap, error)
 	SectorSeatMap(ctx context.Context, eventID, sectorID uuid.UUID) (SectorSeatMapResult, error)
+	SectorLayout(ctx context.Context, sectorID uuid.UUID) (SectorLayout, error)
 	CreateEvent(ctx context.Context, in CreateEventInput) (Event, error)
 	OpenSales(ctx context.Context, id uuid.UUID) (Event, error)
 }

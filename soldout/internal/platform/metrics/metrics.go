@@ -22,6 +22,7 @@ type Metrics struct {
 	HoldsActive        prometheus.Gauge
 	ExpirerBatchSize   prometheus.Histogram
 	HoldContention     *prometheus.CounterVec
+	GroupHolds         *prometheus.CounterVec // HW1, V3
 	CacheOps           *prometheus.CounterVec
 	EventbusPublished  *prometheus.CounterVec
 	EventbusDropped    prometheus.Counter
@@ -72,6 +73,10 @@ func New() *Metrics {
 			Name: "hold_contention_total",
 			Help: "Исходы попыток удержать место: created, seat_held, seat_sold, limit, sector_exhausted, idempotent_replay.",
 		}, []string{"outcome"}),
+		GroupHolds: prometheus.NewCounterVec(prometheus.CounterOpts{
+			Name: "booking_group_hold_total",
+			Help: "HW1, V3: исходы группового hold — created, repeat, no_adjacent, contended, error.",
+		}, []string{"outcome"}),
 		CacheOps: prometheus.NewCounterVec(prometheus.CounterOpts{
 			Name: "cache_ops_total",
 			Help: "Операции кэша карты зала: hit, miss, stale_write_skipped, invalidate, error.",
@@ -93,7 +98,7 @@ func New() *Metrics {
 		collectors.NewGoCollector(collectors.WithGoCollectorRuntimeMetrics(collectors.MetricsGC, collectors.MetricsMemory, collectors.MetricsScheduler)),
 		collectors.NewProcessCollector(collectors.ProcessCollectorOpts{}),
 		m.HTTPRequests, m.HTTPDuration, m.DBQueryDuration, m.DBAcquireWait, m.DBAcquireTimeouts, m.HoldsActive,
-		m.ExpirerBatchSize, m.HoldContention, m.CacheOps, m.EventbusPublished, m.EventbusDropped, m.EventbusQueueDepth,
+		m.ExpirerBatchSize, m.HoldContention, m.GroupHolds, m.CacheOps, m.EventbusPublished, m.EventbusDropped, m.EventbusQueueDepth,
 	)
 	return m
 }

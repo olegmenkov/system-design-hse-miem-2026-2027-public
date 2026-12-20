@@ -1,0 +1,251 @@
+{
+    "metrics": {
+        "group_contended{scenario:sale}": {
+            "passes": 2,
+            "fails": 5999,
+            "thresholds": {
+                "rate<0.05": false
+            },
+            "value": 0.0003332777870354941
+        },
+        "http_req_sending": {
+            "p(50)": 0.0310335,
+            "p(95)": 0.05589854999999999,
+            "p(99)": 0.10804981000000044,
+            "max": 19.754735,
+            "avg": 0.039491134354278104
+        },
+        "http_req_waiting": {
+            "p(99)": 1195.08565808,
+            "max": 1510.563678,
+            "avg": 261.88928753499727,
+            "p(50)": 193.6780715,
+            "p(95)": 908.13732695
+        },
+        "http_req_duration{expected_response:true}": {
+            "p(95)": 908.286264,
+            "p(99)": 1195.2275381100003,
+            "max": 1510.695518,
+            "avg": 262.0133612664188,
+            "p(50)": 193.7720285
+        },
+        "http_req_duration{name:pay}": {
+            "p(95)": 488.8726518999998,
+            "p(99)": 991.2179014399999,
+            "max": 1402.667711,
+            "avg": 343.9013881954522,
+            "p(50)": 316.460524,
+            "thresholds": {
+                "p(99)<1000": false
+            }
+        },
+        "http_req_duration{name:order}": {
+            "p(95)": 92.65550599999996,
+            "p(99)": 209.60859855999996,
+            "max": 507.924207,
+            "avg": 16.199149800216595,
+            "p(50)": 5.264784,
+            "thresholds": {
+                "p(99)<300": false
+            }
+        },
+        "http_reqs": {
+            "count": 38004,
+            "rate": 203.90495626198236
+        },
+        "http_req_receiving": {
+            "avg": 0.08458259706872985,
+            "p(50)": 0.077013,
+            "p(95)": 0.14409349999999999,
+            "p(99)": 0.20199461000000002,
+            "max": 3.60556
+        },
+        "http_req_connecting": {
+            "p(95)": 0,
+            "p(99)": 0,
+            "max": 8.586685,
+            "avg": 0.006699903904852122,
+            "p(50)": 0
+        },
+        "http_req_duration{name:group_release}": {
+            "avg": 117.6242849117524,
+            "p(50)": 118.181332,
+            "p(95)": 291.223587,
+            "p(99)": 387.12406991999995,
+            "max": 488.511785,
+            "thresholds": {
+                "p(99)<200": true
+            }
+        },
+        "http_req_blocked": {
+            "max": 15.369684,
+            "avg": 0.01781861061993467,
+            "p(50)": 0.00744,
+            "p(95)": 0.013660849999999999,
+            "p(99)": 0.08365572000000288
+        },
+        "http_req_tls_handshaking": {
+            "p(95)": 0,
+            "p(99)": 0,
+            "max": 0,
+            "avg": 0,
+            "p(50)": 0
+        },
+        "http_req_failed": {
+            "passes": 0,
+            "fails": 38004,
+            "thresholds": {
+                "rate<0.001": false
+            },
+            "value": 0
+        },
+        "vus_max": {
+            "value": 350,
+            "min": 350,
+            "max": 350
+        },
+        "group_contended": {
+            "fails": 11227,
+            "passes": 2304,
+            "value": 0.17027566329170055
+        },
+        "http_req_duration": {
+            "p(95)": 908.286264,
+            "p(99)": 1195.2275381100003,
+            "max": 1510.695518,
+            "avg": 262.0133612664188,
+            "p(50)": 193.7720285
+        },
+        "http_req_duration{name:group_hold,scenario:sale}": {
+            "p(95)": 48.39910279999994,
+            "p(99)": 306.4619285599985,
+            "max": 799.862047,
+            "avg": 16.983865810011586,
+            "p(50)": 6.150485,
+            "thresholds": {
+                "p(95)<250": false,
+                "p(99)<500": false
+            }
+        },
+        "iteration_duration": {
+            "avg": 737.0420932325047,
+            "p(50)": 910.328806,
+            "p(95)": 1585.2415405,
+            "p(99)": 1789.4552682,
+            "max": 2301.048041
+        },
+        "data_received": {
+            "count": 20725671,
+            "rate": 111200.58516880423
+        },
+        "iterations": {
+            "count": 13531,
+            "rate": 72.59862022894652
+        },
+        "vus": {
+            "value": 80,
+            "min": 0,
+            "max": 150
+        },
+        "checks": {
+            "fails": 0,
+            "passes": 33735,
+            "value": 1
+        },
+        "http_req_duration{name:group_hold,scenario:hot_row}": {
+            "p(95)": 1193.78671175,
+            "p(99)": 1388.2095333499997,
+            "max": 1510.695518,
+            "avg": 783.604449781174,
+            "p(50)": 795.339604,
+            "thresholds": {
+                "p(99)<1000": true
+            }
+        },
+        "data_sent": {
+            "count": 10571019,
+            "rate": 56717.27099356869
+        },
+        "checks{check:group_contiguous}": {
+            "passes": 8986,
+            "fails": 0,
+            "thresholds": {
+                "rate>0.999": false
+            },
+            "value": 1
+        }
+    },
+    "root_group": {
+        "name": "",
+        "path": "",
+        "id": "d41d8cd98f00b204e9800998ecf8427e",
+        "groups": {
+            "setup": {
+                "groups": {},
+                "checks": {
+                        "продажи открыты": {
+                            "passes": 1,
+                            "fails": 0,
+                            "name": "продажи открыты",
+                            "path": "::setup::продажи открыты",
+                            "id": "c26961e143e61f44a4514e75118a170f"
+                        }
+                    },
+                "name": "setup",
+                "path": "::setup",
+                "id": "5c0f8025f7e0b6654089e5b00e950f1a"
+            }
+        },
+        "checks": {
+            "queue/join 200": {
+                "name": "queue/join 200",
+                "path": "::queue/join 200",
+                "id": "9400b89077df74d2672baa7f8165d181",
+                "passes": 13531,
+                "fails": 0
+            },
+            "group_contiguous": {
+                "name": "group_contiguous",
+                "path": "::group_contiguous",
+                "id": "543f078b7856a76522369adf97fa03a7",
+                "passes": 8986,
+                "fails": 0
+            },
+            "group release 204": {
+                "fails": 0,
+                "name": "group release 204",
+                "path": "::group release 204",
+                "id": "97d83a9a9b70e0d2dac320f815dee202",
+                "passes": 2870
+            },
+            "order 201": {
+                "path": "::order 201",
+                "id": "147921ac4c62a52b378e73da3bffea16",
+                "passes": 1847,
+                "fails": 0,
+                "name": "order 201"
+            },
+            "pay 200 → paid": {
+                "name": "pay 200 → paid",
+                "path": "::pay 200 → paid",
+                "id": "c85a32a9be6f72cbe9d421bf089ed31a",
+                "passes": 1847,
+                "fails": 0
+            },
+            "повтор ключа → та же группа": {
+                "fails": 0,
+                "name": "повтор ключа → та же группа",
+                "path": "::повтор ключа → та же группа",
+                "id": "528b95777cbdc4a347167a6f27541cc0",
+                "passes": 108
+            },
+            "group 409 (нет отрезка или проиграл гонку) — допустимо": {
+                "name": "group 409 (нет отрезка или проиграл гонку) — допустимо",
+                "path": "::group 409 (нет отрезка или проиграл гонку) — допустимо",
+                "id": "4b2a7ae53db32df527877ac2914e3f6e",
+                "passes": 4545,
+                "fails": 0
+            }
+        }
+    }
+}

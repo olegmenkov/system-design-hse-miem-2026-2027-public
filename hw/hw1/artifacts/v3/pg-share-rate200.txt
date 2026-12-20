@@ -1,0 +1,16 @@
+              q              | calls  | exec_s | exec_pct 
+-----------------------------+--------+--------+----------
+ catalog.bump_sector_version |  84443 |   97.5 |     33.8
+ booking.insert_hold         |  62460 |   83.8 |     29.1
+ booking.taken_seats         |  61737 |   31.6 |     11.0
+ FK-проверки (RI)            | 256584 |   15.2 |      5.3
+ booking.update_hold         |  52679 |    9.5 |      3.3
+ booking.insert_group        |  47667 |    5.8 |      2.0
+ queue.insert_admission      |  39755 |    5.4 |      1.9
+ catalog.projection_upsert   |  54646 |    5.0 |      1.7
+ booking.count_user_holds    |  61737 |    4.2 |      1.5
+ booking.insert_order_item   |  12407 |    4.0 |      1.4
+ booking.get_order           |  13905 |    3.9 |      1.3
+ catalog.seat_sector         |  84446 |    2.8 |      1.0
+(12 rows)
+

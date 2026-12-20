@@ -1,9 +1,12 @@
 # soldout — команды стенда. По умолчанию — стенд занятия 4 (LESSON=04: оверлеи lesson-02 + lesson-04);
 # занятие 2: LESSON=02 / make up-02; занятие 1: make up-01 / LESSON=01.
+# HW1 (V3): export LESSON=hw1 — lite-стенд с seed 80 000 мест (make up-v3).
 SHELL := /bin/bash
 LESSON ?= 04
 ifeq ($(LESSON),04)
 COMPOSE_OVERLAYS ?= -f compose/lesson-02.yml -f compose/lesson-04.yml
+else ifeq ($(LESSON),hw1)
+COMPOSE_OVERLAYS ?= -f compose/lesson-02.yml -f compose/lesson-04.yml -f compose/lite.yml -f compose/hw1.yml
 else
 COMPOSE_OVERLAYS ?= -f compose/lesson-$(LESSON).yml
 endif
@@ -14,6 +17,10 @@ export SEED_SEATS_PER_EVENT ?= 80000
 PROFILES := --profile obs --profile cdc
 endif
 ifeq ($(LESSON),01)
+PROFILES :=
+endif
+ifeq ($(LESSON),hw1)
+export SEED_SEATS_PER_EVENT ?= 80000
 PROFILES :=
 endif
 COMPOSE := docker compose -f docker-compose.yml $(COMPOSE_OVERLAYS)
@@ -71,6 +78,18 @@ up-stack:
 
 up-lite:
 	$(MAKE) up-stack COMPOSE_OVERLAYS="-f compose/lesson-02.yml -f compose/lesson-04.yml -f compose/lite.yml" PROFILES= SEED_SEATS_PER_EVENT=4000
+
+# HW1 (V3): остальные цели запускать с тем же LESSON=hw1, иначе compose пересоздаст контейнеры без лимитов lite.
+up-v3:
+	$(MAKE) up-stack LESSON=hw1
+
+# HW1 (V3): сценарий k6/v3-adjacent.js на мероприятии 3; итог в k6/results/v3-$(STEP).json.
+V3_EVENT := 10000000-0000-4000-8000-000000000003
+V3_RATE ?= 300
+v3:
+	$(MAKE) pg-reset >/dev/null 2>&1 || true
+	$(COMPOSE) --profile load run --rm --no-deps -e EVENT_ID=$(V3_EVENT) -e EVENT_NO=3 -e V3_RATE=$(V3_RATE) k6 run \
+		--summary-export=/results/v3-$(STEP).json /scripts/v3-adjacent.js
 
 up-obs: up-04
 

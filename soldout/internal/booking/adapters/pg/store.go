@@ -69,6 +69,16 @@ func (q *queries) LockSeat(ctx context.Context, eventID uuid.UUID, seatID int64)
 	return nil
 }
 
+// LockUser — блокировка пользователя на мероприятии до конца транзакции (HW1, FR-V3-8).
+// Ключ bigint — другое пространство ключей, чем у блокировки места (int, int), поэтому они не пересекаются.
+func (q *queries) LockUser(ctx context.Context, eventID, userID uuid.UUID) error {
+	_, err := q.db.Exec(ctx, "/* booking.lock_user */ SELECT pg_advisory_xact_lock(hashtextextended($1::text || ':' || $2::text, 0))", eventID, userID)
+	if err != nil {
+		return fmt.Errorf("booking/pg: lock user: %w", err)
+	}
+	return nil
+}
+
 // CountUserHolds — активные и подтверждённые hold пользователя на мероприятие (лимит FR-7).
 func (q *queries) CountUserHolds(ctx context.Context, eventID, userID uuid.UUID) (int, error) {
 	var n int
@@ -93,35 +103,33 @@ func (q *queries) SeatSold(ctx context.Context, eventID uuid.UUID, seatID int64)
 	return sold, nil
 }
 
-// InsertHold — новый hold; нарушение uniq_active_hold / holds_taken_uidx → ErrSeatHeld.
+// InsertHold — новый hold; место уже занято (уникальные индексы, I1) → ErrSeatHeld.
+// ON CONFLICT DO NOTHING (HW1, оптимизация 3): при конфликте транзакция не обрывается, в ней можно продолжить.
 func (q *queries) InsertHold(ctx context.Context, h domain.Hold) error {
-	_, err := q.db.Exec(ctx, `/* booking.insert_hold */
-		INSERT INTO holds (id, event_id, seat_id, user_id, status, expires_at, created_at)
-		VALUES ($1, $2, $3, $4, $5, $6, $7)`,
-		h.ID, h.EventID, h.SeatID, h.UserID, h.Status, h.ExpiresAt, h.CreatedAt)
-	if db.IsUniqueViolation(err, "") {
-		return api.ErrSeatHeld
-	}
+	tag, err := q.db.Exec(ctx, `/* booking.insert_hold */
+		INSERT INTO holds (id, event_id, seat_id, user_id, status, expires_at, created_at, group_id)
+		VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
+		ON CONFLICT DO NOTHING`,
+		h.ID, h.EventID, h.SeatID, h.UserID, h.Status, h.ExpiresAt, h.CreatedAt, h.GroupID)
 	if err != nil {
 		return fmt.Errorf("booking/pg: insert hold: %w", err)
+	}
+	if tag.RowsAffected() == 0 {
+		return api.ErrSeatHeld
 	}
 	return nil
 }
 
-const holdCols = "id, event_id, seat_id, user_id, status, expires_at, created_at"
+const holdCols = "id, event_id, seat_id, user_id, status, expires_at, created_at, group_id"
 
 func scanHold(row pgx.Row) (domain.Hold, error) {
 	var h domain.Hold
-	err := row.Scan(&h.ID, &h.EventID, &h.SeatID, &h.UserID, &h.Status, &h.ExpiresAt, &h.CreatedAt)
+	err := row.Scan(&h.ID, &h.EventID, &h.SeatID, &h.UserID, &h.Status, &h.ExpiresAt, &h.CreatedAt, &h.GroupID)
 	return h, err
 }
 
-// GetHoldsForUpdate — hold'ы по id с блокировкой строк (в порядке id, чтобы избежать deadlock).
-func (q *queries) GetHoldsForUpdate(ctx context.Context, ids []uuid.UUID) ([]domain.Hold, error) {
-	rows, err := q.db.Query(ctx, "/* booking.holds_for_update */ SELECT "+holdCols+" FROM holds WHERE id = ANY($1) ORDER BY id FOR UPDATE", ids)
-	if err != nil {
-		return nil, fmt.Errorf("booking/pg: holds for update: %w", err)
-	}
+// scanHolds — все строки запроса hold'ов.
+func scanHolds(rows pgx.Rows) ([]domain.Hold, error) {
 	defer rows.Close()
 	var out []domain.Hold
 	for rows.Next() {
@@ -132,6 +140,15 @@ func (q *queries) GetHoldsForUpdate(ctx context.Context, ids []uuid.UUID) ([]dom
 		out = append(out, h)
 	}
 	return out, rows.Err()
+}
+
+// GetHoldsForUpdate — hold'ы по id с блокировкой строк (в порядке id, чтобы избежать deadlock).
+func (q *queries) GetHoldsForUpdate(ctx context.Context, ids []uuid.UUID) ([]domain.Hold, error) {
+	rows, err := q.db.Query(ctx, "/* booking.holds_for_update */ SELECT "+holdCols+" FROM holds WHERE id = ANY($1) ORDER BY id FOR UPDATE", ids)
+	if err != nil {
+		return nil, fmt.Errorf("booking/pg: holds for update: %w", err)
+	}
+	return scanHolds(rows)
 }
 
 // UpdateHold — смена статуса.
@@ -315,16 +332,41 @@ func (q *queries) SoldCount(ctx context.Context, eventID uuid.UUID) (int, error)
 
 // ExpireHoldsBatch — до limit просроченных active hold → released одним UPDATE; конкурентные
 // транзакции (pay, release) не блокируются: строки берутся FOR UPDATE SKIP LOCKED.
+// Hold'ы групп (V3) не берёт: SKIP LOCKED и LIMIT могли бы разрезать группу.
 func (q *queries) ExpireHoldsBatch(ctx context.Context, now time.Time, limit int) ([]app.ReleasedHold, error) {
 	rows, err := q.db.Query(ctx, `/* booking.expire_holds_batch */
 		WITH batch AS (
-			SELECT id FROM holds WHERE status = 'active' AND expires_at <= $1
+			SELECT id FROM holds WHERE status = 'active' AND expires_at <= $1 AND group_id IS NULL
 			ORDER BY expires_at LIMIT $2 FOR UPDATE SKIP LOCKED)
 		UPDATE holds h SET status = 'released' FROM batch WHERE h.id = batch.id
 		RETURNING h.id, h.event_id, h.seat_id`, now, limit)
 	if err != nil {
 		return nil, fmt.Errorf("booking/pg: expire holds: %w", err)
 	}
+	return scanReleased(rows)
+}
+
+// ExpireGroupsBatch — HW1 (V3): до limit просроченных групп снимаются целиком (I9). Строки блокируются
+// по возрастанию id, как у заказа и оплаты, — без взаимоблокировок. Группу, которую успели оплатить, не трогает.
+func (q *queries) ExpireGroupsBatch(ctx context.Context, now time.Time, limit int) ([]app.ReleasedHold, error) {
+	rows, err := q.db.Query(ctx, `/* booking.expire_groups_batch */
+		WITH expired AS (
+			SELECT DISTINCT group_id FROM holds
+			WHERE status = 'active' AND expires_at <= $1 AND group_id IS NOT NULL
+			LIMIT $2),
+		locked AS (
+			SELECT h.id FROM holds h JOIN expired e ON e.group_id = h.group_id
+			WHERE h.status = 'active'
+			ORDER BY h.id FOR UPDATE OF h)
+		UPDATE holds h SET status = 'released' FROM locked WHERE h.id = locked.id
+		RETURNING h.id, h.event_id, h.seat_id`, now, limit)
+	if err != nil {
+		return nil, fmt.Errorf("booking/pg: expire groups: %w", err)
+	}
+	return scanReleased(rows)
+}
+
+func scanReleased(rows pgx.Rows) ([]app.ReleasedHold, error) {
 	defer rows.Close()
 	var out []app.ReleasedHold
 	for rows.Next() {
@@ -355,6 +397,96 @@ func (q *queries) CountActiveHolds(ctx context.Context) (int64, error) {
 	var n int64
 	if err := q.db.QueryRow(ctx, "/* booking.count_active_holds */ SELECT count(*) FROM holds WHERE status = 'active'").Scan(&n); err != nil {
 		return 0, fmt.Errorf("booking/pg: count active holds: %w", err)
+	}
+	return n, nil
+}
+
+// ---------- HW1, V3: группы мест рядом ----------
+
+// TakenSeats — какие из мест заняты (active или confirmed hold).
+func (q *queries) TakenSeats(ctx context.Context, eventID uuid.UUID, seatIDs []int64) (map[int64]bool, error) {
+	rows, err := q.db.Query(ctx, `/* booking.taken_seats */
+		SELECT seat_id FROM holds WHERE event_id = $1 AND seat_id = ANY($2) AND status IN ('active', 'confirmed')`,
+		eventID, seatIDs)
+	if err != nil {
+		return nil, fmt.Errorf("booking/pg: taken seats: %w", err)
+	}
+	defer rows.Close()
+	taken := map[int64]bool{}
+	for rows.Next() {
+		var seatID int64
+		if err := rows.Scan(&seatID); err != nil {
+			return nil, fmt.Errorf("booking/pg: scan taken seat: %w", err)
+		}
+		taken[seatID] = true
+	}
+	return taken, rows.Err()
+}
+
+// InsertGroup — новая группа; дубль Idempotency-Key → ErrIdempotencyConflict.
+func (q *queries) InsertGroup(ctx context.Context, g domain.Group) error {
+	_, err := q.db.Exec(ctx, `/* booking.insert_group */
+		INSERT INTO hold_groups (id, event_id, sector_id, user_id, n, row_no, seat_from, seat_to, idempotency_key, created_at)
+		VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)`,
+		g.ID, g.EventID, g.SectorID, g.UserID, g.N, g.RowNo, g.SeatFrom, g.SeatTo, g.IdempotencyKey, g.CreatedAt)
+	if db.IsUniqueViolation(err, "hold_groups_idempotency_key_key") {
+		return api.ErrIdempotencyConflict
+	}
+	if err != nil {
+		return fmt.Errorf("booking/pg: insert group: %w", err)
+	}
+	return nil
+}
+
+// getGroup — группа по условию where и её hold'ы по возрастанию места.
+func (q *queries) getGroup(ctx context.Context, where string, arg any) (domain.Group, []domain.Hold, error) {
+	var g domain.Group
+	err := q.db.QueryRow(ctx, `/* booking.get_group */
+		SELECT id, event_id, sector_id, user_id, n, row_no, seat_from, seat_to, idempotency_key, created_at
+		FROM hold_groups WHERE `+where, arg).Scan(
+		&g.ID, &g.EventID, &g.SectorID, &g.UserID, &g.N, &g.RowNo, &g.SeatFrom, &g.SeatTo, &g.IdempotencyKey, &g.CreatedAt)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return g, nil, api.ErrGroupNotFound
+	}
+	if err != nil {
+		return g, nil, fmt.Errorf("booking/pg: get group: %w", err)
+	}
+	rows, err := q.db.Query(ctx, "/* booking.group_holds */ SELECT "+holdCols+" FROM holds WHERE group_id = $1 ORDER BY seat_id", g.ID)
+	if err != nil {
+		return g, nil, fmt.Errorf("booking/pg: group holds: %w", err)
+	}
+	holds, err := scanHolds(rows)
+	return g, holds, err
+}
+
+// GetGroup — группа по id.
+func (q *queries) GetGroup(ctx context.Context, id uuid.UUID) (domain.Group, []domain.Hold, error) {
+	return q.getGroup(ctx, "id = $1", id)
+}
+
+// FindGroupByKey — группа по Idempotency-Key.
+func (q *queries) FindGroupByKey(ctx context.Context, key string) (domain.Group, []domain.Hold, error) {
+	return q.getGroup(ctx, "idempotency_key = $1", key)
+}
+
+// GetGroupHoldsForUpdate — hold'ы группы с блокировкой строк в порядке id.
+func (q *queries) GetGroupHoldsForUpdate(ctx context.Context, groupID uuid.UUID) ([]domain.Hold, error) {
+	rows, err := q.db.Query(ctx, "/* booking.group_holds_for_update */ SELECT "+holdCols+" FROM holds WHERE group_id = $1 ORDER BY id FOR UPDATE", groupID)
+	if err != nil {
+		return nil, fmt.Errorf("booking/pg: group holds for update: %w", err)
+	}
+	return scanHolds(rows)
+}
+
+// GroupSize — сколько мест в группе.
+func (q *queries) GroupSize(ctx context.Context, groupID uuid.UUID) (int, error) {
+	var n int
+	err := q.db.QueryRow(ctx, "/* booking.group_size */ SELECT n FROM hold_groups WHERE id = $1", groupID).Scan(&n)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return 0, api.ErrGroupNotFound
+	}
+	if err != nil {
+		return 0, fmt.Errorf("booking/pg: group size: %w", err)
 	}
 	return n, nil
 }

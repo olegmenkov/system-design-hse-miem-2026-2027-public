@@ -5,6 +5,9 @@
 //	I3  у каждого paid заказа есть ticket на каждую позицию
 //	I4  у пользователя ≤ 4 билетов на мероприятие
 //	I5  (с занятия 3) каждому paid заказу соответствует ровно одна notification — включается флагом -i5
+//	I8  (HW1, V3) места группы лежат в её ряду и отрезке, без повторов
+//	I9  (HW1, V3) группа удержана целиком или никак, и в открытом заказе она тоже целиком
+//	I10 (HW1, V3) у пользователя ≤ 4 active и confirmed hold на мероприятие, включая групповые
 //
 // Выход: таблица; код возврата 1 при нарушении.
 package main
@@ -44,6 +47,35 @@ var invariants = []invariant{
 		SELECT count(*) FROM (
 			SELECT o.user_id, o.event_id FROM tickets t JOIN orders o ON o.id = t.order_id
 			GROUP BY o.user_id, o.event_id HAVING count(*) > 4
+		) d`},
+	// HW1, V3 «Друзья рядом». Чекер не часть приложения, поэтому JOIN holds × seats (booking × catalog) ему разрешён.
+	{"I8", "места группы лежат в её ряду и отрезке, без повторов", `
+		SELECT count(*) FROM (
+			SELECT g.id FROM hold_groups g
+			JOIN holds h ON h.group_id = g.id AND h.status IN ('active', 'confirmed')
+			JOIN seats s ON s.id = h.seat_id
+			GROUP BY g.id
+			HAVING bool_or(s.sector_id <> g.sector_id OR s.row_no <> g.row_no OR s.seat_no NOT BETWEEN g.seat_from AND g.seat_to)
+				OR count(DISTINCT s.id) <> count(*)
+		) bad`},
+	{"I9", "группа удержана целиком: N hold в одном статусе; в открытом заказе — все N", `
+		SELECT (SELECT count(*) FROM (
+			SELECT g.id FROM hold_groups g JOIN holds h ON h.group_id = g.id
+			GROUP BY g.id, g.n
+			HAVING count(*) <> g.n OR count(DISTINCT h.status) <> 1
+		) wrong_size)
+		+ (SELECT count(*) FROM (
+			SELECT h.group_id FROM holds h
+			JOIN order_items oi ON oi.hold_id = h.id
+			JOIN orders o ON o.id = oi.order_id AND o.status IN ('pending', 'paid')
+			JOIN hold_groups g ON g.id = h.group_id
+			GROUP BY h.group_id, o.id, g.n
+			HAVING count(*) <> g.n
+		) partial_orders)`},
+	{"I10", "у пользователя ≤ 4 active и confirmed hold на мероприятие", `
+		SELECT count(*) FROM (
+			SELECT event_id, user_id FROM holds WHERE status IN ('active', 'confirmed')
+			GROUP BY event_id, user_id HAVING count(*) > 4
 		) d`},
 }
 

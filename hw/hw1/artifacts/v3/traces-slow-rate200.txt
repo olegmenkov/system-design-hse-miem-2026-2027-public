@@ -1,0 +1,23 @@
+TraceQL: { name = "POST /v1/hold-groups" && duration > 300ms }  (последние 5 минут)
+найдено: 20
+0ab07f93c6aa763a87cf7e268ca0f5d1     521 мс  soldout  POST /v1/hold-groups
+071af837f5dd8853e2b9620f8a80abc1     520 мс  soldout  POST /v1/hold-groups
+040d0f5391eb5bf66cee0a901ca1b0df     493 мс  soldout  POST /v1/hold-groups
+02069f524d1e70af21b55d2eaee6e77d     490 мс  soldout  POST /v1/hold-groups
+058b9e2cd2909371814e2a3ae7b4bb25     410 мс  soldout  POST /v1/hold-groups
+003b15a487d4fd4065c6dda29caa6213     401 мс  soldout  POST /v1/hold-groups
+0a9197419c90009d6653311fc5d8771e     398 мс  soldout  POST /v1/hold-groups
+02c01affc9c18f0966c33e4fce4923d8     392 мс  soldout  POST /v1/hold-groups
+03608a3b0e63ffb81f0351ba615c4c46     386 мс  soldout  POST /v1/hold-groups
+0141c29a9dc35da3c6c390e29e630d6b     325 мс  soldout  POST /v1/hold-groups
+0949ec33e3d935c2d1aaa0aa211833fe     318 мс  soldout  POST /v1/hold-groups
+0772aada903bfe5dfeb63a8651a2c708     317 мс  soldout  POST /v1/hold-groups
+054a31243ac57d04321e9cb34e4b17d4     310 мс  soldout  POST /v1/hold-groups
+0721bb7da091cee03a9c40a227ae372c     309 мс  soldout  POST /v1/hold-groups
+0786f67118331b03498ace5e4813836a     309 мс  soldout  POST /v1/hold-groups
+09e99d6f8bb8dc4f8e0b77b20971df09     308 мс  soldout  POST /v1/hold-groups
+0363e5b44d2e08b368f3e86c3b485347     308 мс  soldout  POST /v1/hold-groups
+0549731b731566c0c6db9c78aeb90346     305 мс  soldout  POST /v1/hold-groups
+0be859e1ed4a3905afb44bd617891c91     303 мс  soldout  POST /v1/hold-groups
+0da775bcab3e5bd47415418953adf3a1     300 мс  soldout  POST /v1/hold-groups
+Grafana:  http://localhost:3000/explore?schemaVersion=1&orgId=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22tempo%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22tempo%22%2C%22uid%22%3A%22tempo%22%7D%2C%22queryType%22%3A%22traceql%22%2C%22query%22%3A%22%7B%20name%20%3D%20%5C%22POST%20/v1/hold-groups%5C%22%20%26%26%20duration%20%3E%20300ms%20%7D%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-1h%22%2C%22to%22%3A%22now%22%7D%7D%7D

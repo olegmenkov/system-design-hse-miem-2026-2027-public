@@ -1,0 +1,34 @@
+File: soldout
+Build ID: fdc0b0723d575fb1a397c6a32b23e010dfc31e00
+Type: cpu
+Time: 2026-12-08 21:43:04 MSK
+Duration: 20s, Total samples = 13.54s (67.69%)
+Showing nodes accounting for 5.67s, 41.88% of 13.54s total
+Dropped 738 nodes (cum <= 0.07s)
+Showing top 25 nodes out of 410
+      flat  flat%   sum%        cum   cum%
+     3.21s 23.71% 23.71%      3.21s 23.71%  internal/runtime/syscall/linux.Syscall6
+     0.27s  1.99% 25.70%      0.27s  1.99%  runtime.memmove
+     0.23s  1.70% 27.40%      0.23s  1.70%  runtime.futex
+     0.15s  1.11% 28.51%      0.15s  1.11%  runtime.nextFreeFast (inline)
+     0.15s  1.11% 29.62%      0.33s  2.44%  runtime.tryDeferToSpanScan
+     0.14s  1.03% 30.65%      0.14s  1.03%  internal/runtime/maps.ctrlGroup.matchH2 (inline)
+     0.14s  1.03% 31.68%      0.14s  1.03%  runtime.memclrNoHeapPointers
+     0.11s  0.81% 32.50%      0.11s  0.81%  runtime.spanClass.sizeclass (inline)
+     0.10s  0.74% 33.23%      0.23s  1.70%  runtime.scanObjectsSmall
+     0.09s  0.66% 33.90%      0.88s  6.50%  github.com/jackc/pgx/v5/pgproto3.(*chunkReader).Next
+     0.09s  0.66% 34.56%      0.17s  1.26%  runtime.mallocgcTinySC2
+     0.09s  0.66% 35.23%      0.09s  0.66%  runtime.nanotime
+     0.08s  0.59% 35.82%      0.08s  0.59%  internal/runtime/maps.memHash64AES
+     0.08s  0.59% 36.41%      0.15s  1.11%  runtime.scanObjectSmall
+     0.08s  0.59% 37.00%      0.12s  0.89%  runtime.step
+     0.07s  0.52% 37.52%      0.07s  0.52%  context.(*valueCtx).Done
+     0.07s  0.52% 38.04%      0.07s  0.52%  github.com/prometheus/client_golang/prometheus.(*histogramCounts).observe
+     0.07s  0.52% 38.55%      0.07s  0.52%  internal/sync.(*Mutex).Unlock (inline)
+     0.07s  0.52% 39.07%      0.14s  1.03%  regexp.(*Regexp).tryBacktrack
+     0.07s  0.52% 39.59%      0.09s  0.66%  runtime.findObject
+     0.07s  0.52% 40.10%      0.31s  2.29%  runtime.mapassign_fast64
+     0.06s  0.44% 40.55%      0.20s  1.48%  fmt.(*pp).printArg
+     0.06s  0.44% 40.99%      1.27s  9.38%  github.com/jackc/pgx/v5.(*ExtendedQueryBuilder).Build
+     0.06s  0.44% 41.43%      0.79s  5.83%  github.com/jackc/pgx/v5/pgconn/internal/bgreader.(*BGReader).Read
+     0.06s  0.44% 41.88%      0.09s  0.66%  go.opentelemetry.io/otel/trace.NewSpanStartConfig

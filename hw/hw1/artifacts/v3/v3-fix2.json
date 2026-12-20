@@ -1,0 +1,255 @@
+{
+    "metrics": {
+        "checks{check:group_contiguous}": {
+            "passes": 22820,
+            "fails": 0,
+            "thresholds": {
+                "rate>0.999": false
+            },
+            "value": 1
+        },
+        "http_req_duration{name:group_hold,scenario:sale}": {
+            "avg": 859.4824456444884,
+            "p(50)": 599.80651,
+            "p(95)": 2390.2649769,
+            "p(99)": 3000.52645196,
+            "max": 3011.474646,
+            "thresholds": {
+                "p(95)<250": true,
+                "p(99)<500": true
+            }
+        },
+        "http_req_sending": {
+            "avg": 0.019154361985658872,
+            "p(50)": 0.016238,
+            "p(95)": 0.03216879999999999,
+            "p(99)": 0.0660240000000001,
+            "max": 7.832937
+        },
+        "http_req_duration": {
+            "p(95)": 2194.5183985999993,
+            "p(99)": 3001.40731208,
+            "max": 3015.071484,
+            "avg": 592.08908646446,
+            "p(50)": 298.626904
+        },
+        "http_reqs": {
+            "count": 123143,
+            "rate": 664.1951177113986
+        },
+        "http_req_duration{name:pay}": {
+            "p(99)": 3006.83333434,
+            "max": 3015.071484,
+            "avg": 2077.1466156868933,
+            "p(50)": 3000.33107,
+            "p(95)": 3003.2551981,
+            "thresholds": {
+                "p(99)<1000": true
+            }
+        },
+        "group_contended": {
+            "passes": 5148,
+            "fails": 42123,
+            "value": 0.10890397918385479
+        },
+        "http_req_duration{name:order}": {
+            "max": 1978.104785,
+            "avg": 737.1614671627653,
+            "p(50)": 778.9550375,
+            "p(95)": 1698.59699145,
+            "p(99)": 1806.8267484500004,
+            "thresholds": {
+                "p(99)<300": true
+            }
+        },
+        "http_req_blocked": {
+            "max": 9.463083,
+            "avg": 0.00796676046547494,
+            "p(50)": 0.004413,
+            "p(95)": 0.008370899999999994,
+            "p(99)": 0.054885420000000955
+        },
+        "checks": {
+            "passes": 111079,
+            "fails": 3209,
+            "value": 0.9719218115637688
+        },
+        "iterations": {
+            "count": 47271,
+            "rate": 254.96510081235246
+        },
+        "http_req_waiting": {
+            "avg": 592.0213142701377,
+            "p(50)": 298.551681,
+            "p(95)": 2194.4264571999993,
+            "p(99)": 3001.33956958,
+            "max": 3014.990051
+        },
+        "http_req_duration{name:group_release}": {
+            "avg": 223.64207473045266,
+            "p(50)": 99.499803,
+            "p(95)": 782.248429,
+            "p(99)": 999.0727024499996,
+            "max": 1185.56215,
+            "thresholds": {
+                "p(99)<200": true
+            }
+        },
+        "group_contended{scenario:sale}": {
+            "passes": 13,
+            "fails": 31751,
+            "thresholds": {
+                "rate<0.05": false
+            },
+            "value": 0.00040926835411157287
+        },
+        "vus": {
+            "value": 150,
+            "min": 0,
+            "max": 1000
+        },
+        "http_req_duration{expected_response:true}": {
+            "avg": 527.6189101918668,
+            "p(50)": 289.88273649999996,
+            "p(95)": 1794.2396869499994,
+            "p(99)": 2477.6085767299996,
+            "max": 3007.652877
+        },
+        "http_req_tls_handshaking": {
+            "avg": 0,
+            "p(50)": 0,
+            "p(95)": 0,
+            "p(99)": 0,
+            "max": 0
+        },
+        "http_req_failed": {
+            "fails": 119934,
+            "passes": 3209,
+            "thresholds": {
+                "rate<0.001": true
+            },
+            "value": 0.02605913450216415
+        },
+        "iteration_duration": {
+            "p(95)": 6310.8874165,
+            "p(99)": 8036.136813100001,
+            "max": 10392.351099,
+            "avg": 1543.0065284224916,
+            "p(50)": 614.707337
+        },
+        "dropped_iterations": {
+            "count": 4237,
+            "rate": 22.85306281106677
+        },
+        "vus_max": {
+            "value": 1150,
+            "min": 358,
+            "max": 1150
+        },
+        "http_req_connecting": {
+            "p(50)": 0,
+            "p(95)": 0,
+            "p(99)": 0,
+            "max": 9.430729,
+            "avg": 0.0025145548914676428
+        },
+        "http_req_receiving": {
+            "avg": 0.048617832349383175,
+            "p(50)": 0.043249,
+            "p(95)": 0.08268579999999999,
+            "p(99)": 0.1409632200000002,
+            "max": 7.476367
+        },
+        "http_req_duration{name:group_hold,scenario:hot_row}": {
+            "p(95)": 582.0921546499998,
+            "p(99)": 689.24002558,
+            "max": 787.509074,
+            "avg": 374.1832085189154,
+            "p(50)": 389.57340050000005,
+            "thresholds": {
+                "p(99)<1000": false
+            }
+        },
+        "data_received": {
+            "count": 61084504,
+            "rate": 329470.8535980315
+        },
+        "data_sent": {
+            "count": 35347876,
+            "rate": 190655.47096195412
+        }
+    },
+    "root_group": {
+        "name": "",
+        "path": "",
+        "id": "d41d8cd98f00b204e9800998ecf8427e",
+        "groups": {
+            "setup": {
+                "name": "setup",
+                "path": "::setup",
+                "id": "5c0f8025f7e0b6654089e5b00e950f1a",
+                "groups": {},
+                "checks": {
+                        "продажи открыты": {
+                            "name": "продажи открыты",
+                            "path": "::setup::продажи открыты",
+                            "id": "c26961e143e61f44a4514e75118a170f",
+                            "passes": 1,
+                            "fails": 0
+                        }
+                    }
+            }
+        },
+        "checks": {
+            "queue/join 200": {
+                "path": "::queue/join 200",
+                "id": "9400b89077df74d2672baa7f8165d181",
+                "passes": 47271,
+                "fails": 0,
+                "name": "queue/join 200"
+            },
+            "group_contiguous": {
+                "name": "group_contiguous",
+                "path": "::group_contiguous",
+                "id": "543f078b7856a76522369adf97fa03a7",
+                "passes": 22820,
+                "fails": 0
+            },
+            "group release 204": {
+                "name": "group release 204",
+                "path": "::group release 204",
+                "id": "97d83a9a9b70e0d2dac320f815dee202",
+                "passes": 8411,
+                "fails": 0
+            },
+            "order 201": {
+                "passes": 5554,
+                "fails": 0,
+                "name": "order 201",
+                "path": "::order 201",
+                "id": "147921ac4c62a52b378e73da3bffea16"
+            },
+            "повтор ключа → та же группа": {
+                "name": "повтор ключа → та же группа",
+                "path": "::повтор ключа → та же группа",
+                "id": "528b95777cbdc4a347167a6f27541cc0",
+                "passes": 226,
+                "fails": 0
+            },
+            "group 409 (нет отрезка или проиграл гонку) — допустимо": {
+                "path": "::group 409 (нет отрезка или проиграл гонку) — допустимо",
+                "id": "4b2a7ae53db32df527877ac2914e3f6e",
+                "passes": 24099,
+                "fails": 352,
+                "name": "group 409 (нет отрезка или проиграл гонку) — допустимо"
+            },
+            "pay 200 → paid": {
+                "id": "c85a32a9be6f72cbe9d421bf089ed31a",
+                "passes": 2697,
+                "fails": 2857,
+                "name": "pay 200 → paid",
+                "path": "::pay 200 → paid"
+            }
+        }
+    }
+}

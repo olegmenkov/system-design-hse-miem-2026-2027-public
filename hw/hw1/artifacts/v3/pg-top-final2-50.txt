@@ -1,0 +1,19 @@
+ calls | total_ms | mean_ms |  rows   |                                           query                                            
+-------+----------+---------+---------+--------------------------------------------------------------------------------------------
+ 38993 | 262755.9 |    6.74 |   27228 | /* booking.insert_hold */ INSERT INTO holds (id, event_id, seat_id, user_id, status, expir
+ 27726 |  48122.8 |    1.74 |   27726 | /* catalog.bump_sector_version */ INSERT INTO catalog_sector_version (event_id, sector_id,
+ 22992 |  13947.4 |    0.61 | 1737249 | /* booking.taken_seats */ SELECT seat_id FROM holds WHERE event_id = $1 AND seat_id = ANY(
+ 22894 |   8053.9 |    0.35 |   22894 | /* booking.update_hold */ UPDATE holds SET status = $2, expires_at = $3 WHERE id = $1
+ 20751 |   5450.9 |    0.26 |   20751 | /* booking.insert_group */ INSERT INTO hold_groups (id, event_id, sector_id, user_id, n, r
+ 27228 |   4745.0 |    0.17 |   27228 | SELECT $2 FROM ONLY "public"."seats" x WHERE "id" OPERATOR(pg_catalog.=) $1 FOR KEY SHARE 
+ 13531 |   4295.9 |    0.32 |   13531 | /* queue.insert_admission */ INSERT INTO admissions (token, event_id, user_id, issued_at, 
+ 22992 |   3835.1 |    0.17 |   22992 | /* booking.count_user_holds */ SELECT count(*) FROM holds WHERE event_id = $1 AND user_id 
+ 42606 |   3565.8 |    0.08 |   42606 | SELECT $2 FROM ONLY "public"."events" x WHERE "id" OPERATOR(pg_catalog.=) $1 FOR KEY SHARE
+ 27228 |   2609.7 |    0.10 |   27228 | SELECT $2 FROM ONLY "public"."hold_groups" x WHERE "id" OPERATOR(pg_catalog.=) $1 FOR KEY 
+ 18886 |   2578.9 |    0.14 |   18886 | /* catalog.projection_upsert */ INSERT INTO catalog_seat_state (event_id, seat_id, sector_
+ 27729 |   1731.5 |    0.06 |   27729 | /* catalog.seat_sector */ SELECT sector_id FROM seats WHERE id = $1
+  5005 |   1708.4 |    0.34 |    5005 | /* booking.insert_order_item */ INSERT INTO order_items (order_id, hold_id) VALUES ($1, $2
+ 13639 |   1261.6 |    0.09 |     108 | /* booking.get_group_by_key */ SELECT id, event_id, sector_id, user_id, n, row_no, seat_fr
+  7139 |   1119.9 |    0.16 |   17889 | /* booking.group_holds_for_update */ SELECT id, event_id, seat_id, user_id, status, expire
+(15 rows)
+
